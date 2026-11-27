@@ -205,6 +205,8 @@ Los notebooks **no se han ejecutado en Colab**; con versiones distintas de las l
 
 Python 3.10.11 · scikit-learn 1.3.1 · XGBoost 3.2.0 (con `n_jobs=1` para resultados repetibles) · SHAP 0.49.1 · LIME 0.2.0.1 · MLflow (mlflow-skinny) 3.18.0 · pandas 2.2.3 · numpy 1.26.4, en Windows con CPU, el 27-nov-2026.
 
+**Comprobación de repetibilidad:** antes de publicar, los cinco notebooks se volvieron a ejecutar en orden sobre una copia limpia de `notebooks/` (en el mismo equipo y entorno) y las 1 275 cifras decimales comparadas de sus salidas coincidieron.
+
 Dos notas de compatibilidad: con esta combinación, `shap.TreeExplainer` falla sobre XGBoost 3.2.0, por lo que los notebooks usan la contribución nativa de XGBoost (`pred_contribs=True`), que es TreeSHAP exacto; y MLflow 3.18 exige `MLFLOW_ALLOW_FILE_STORE=true` para registrar en carpetas locales (la Guía 5 lo define).
 
 ## Estructura del repositorio

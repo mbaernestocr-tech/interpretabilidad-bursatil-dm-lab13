@@ -1,3 +1,4 @@
 # se guardan tal cual: las huellas SHA-256 de los CSV deben coincidir con las de la Guía 5
 *.csv -text
 *.png binary
+*.pdf binary

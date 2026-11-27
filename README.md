@@ -20,6 +20,7 @@ Material elaborado para el curso de Minería de Datos de la FISI-UNMSM (semestre
 - [Tablero en línea](#tablero-en-línea)
 - [Resultados en una mirada](#resultados-en-una-mirada)
 - [Notebooks](#notebooks)
+- [Guías y presentación en PDF](#guías-y-presentación-en-pdf)
 - [Figuras destacadas](#figuras-destacadas)
 - [Datos de respaldo](#datos-de-respaldo)
 - [Tablero y contrato de datos](#tablero-y-contrato-de-datos-tablero)
@@ -82,6 +83,20 @@ Los notebooks contrastan **tres mundos** con el mismo código: **ruido financier
 | 5 | [`26.11.27.Lab13-G5_MLOps_Transparencia_ejecutado.ipynb`](notebooks/26.11.27.Lab13-G5_MLOps_Transparencia_ejecutado.ipynb) | ¿Cómo se registra, audita y publica todo lo anterior? | Huellas SHA-256, fichas con *bootstrap* por bloques, JSONL y MLflow, políticas de reentrenamiento, auditoría, contrato JSON, tablero, GitHub Actions y Pages | [Abrir](https://colab.research.google.com/github/mbaernestocr-tech/interpretabilidad-bursatil-dm-lab13/blob/main/notebooks/26.11.27.Lab13-G5_MLOps_Transparencia_ejecutado.ipynb) |
 
 La progresión va de la explicación global a la implementación. **Ejecute G1 a G4 antes de G5**: la quinta guía reúne los cuatro archivos `t14_g*.json` que escriben las anteriores (la carpeta ya trae una copia de ellos).
+
+## Guías y presentación en PDF
+
+Las cinco guías de laboratorio (`guias_pdf/`, versión v2P) acompañan una a una a los notebooks:
+
+| Guía (PDF) | Tema | Páginas | Notebook |
+|---|---|---|---|
+| [Guía 1](guias_pdf/26.11.27.Lab13-G1.v2P_Importancia_PDP_ICE__W13.DataMining.pdf) | Importancia de características, PDP, ICE y ALE en Investing AI | 28 | [G1](notebooks/26.11.27.Lab13-G1_Importancia_PDP_ICE_ejecutado.ipynb) |
+| [Guía 2](guias_pdf/26.11.27.Lab13-G2.v2P_SHAP_Clas_Reg_Opt_W13.Data.Mining.Cancho.pdf) | Shapley y SHAP para clasificación, regresión y optimización | 32 | [G2](notebooks/26.11.27.Lab13-G2_SHAP_Clas_Reg_Opt_ejecutado.ipynb) |
+| [Guía 3](guias_pdf/26.11.27.Lab13-G3.v2P_LIME_Estabilidad_W14.Data.Mining.Cancho-Rodríguez.pdf) | LIME, fidelidad y estabilidad de las explicaciones locales | 19 | [G3](notebooks/26.11.27.Lab13-G3_LIME_Estabilidad_ejecutado.ipynb) |
+| [Guía 4](guias_pdf/26.11.27.Lab13-G4.v2P_Deriva_Monitoreo_W14.Data.Mining.Ernesto.Cancho.pdf) | Deriva de datos y monitoreo del desempeño en el mercado real | 21 | [G4](notebooks/26.11.27.Lab13-G4_Deriva_Monitoreo_ejecutado.ipynb) |
+| [Guía 5](guias_pdf/26.11.27.Lab13-G5.v2P_MLOps_Transparencia_W14.Data.Mining.ECR.pdf) | MLOps ligero e implementación de la transparencia en Investing AI | 22 | [G5](notebooks/26.11.27.Lab13-G5_MLOps_Transparencia_ejecutado.ipynb) |
+
+**Presentación de la clase:** [`26.11.27.DM_S14_Interpretabilidad_InvestingAI.pdf`](presentacion/26.11.27.DM_S14_Interpretabilidad_InvestingAI.pdf) (312 láminas). Las láminas rotuladas «pantalla de referencia» muestran una réplica docente cuyo código no está en este repositorio.
 
 ## Figuras destacadas
 
@@ -215,6 +230,8 @@ Dos notas de compatibilidad: con esta combinación, `shap.TreeExplainer` falla s
 interpretabilidad-bursatil-dm-lab13/
 ├── index.html            redirige al tablero (GitHub Pages)
 ├── notebooks/            5 notebooks ejecutados + 4 CSV + archivos de apoyo de la Guía 5
+├── guias_pdf/            5 guías de laboratorio en PDF (v2P)
+├── presentacion/         presentación de la clase en PDF
 ├── figuras/              8 figuras de los notebooks + 4 capturas del tablero
 ├── diagramas/            7 UML del sistema (.puml y .png) + miniaturas/
 ├── diagramas_misiones/   4 UML de las misiones del trabajo grupal (.puml y .png)

@@ -1,0 +1,102 @@
+@startuml
+' =============================================
+' PROTOCOLO DM v2 (BLANCO, IMPRIMIBLE) · DIAGRAMAS DE SECUENCIA UML · BATD
+' =============================================
+skinparam style strictuml
+skinparam RoundCorner 15
+skinparam Padding 8
+skinparam defaultFontName "Arial"
+skinparam backgroundColor white
+skinparam Shadowing false
+skinparam dpi 220
+skinparam ArrowThickness 1.5
+skinparam defaultFontStyle bold
+skinparam noteFontStyle bold
+skinparam ArrowColor darkgreen
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor black
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor black
+skinparam noteFontColor #000000
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor black
+skinparam legendFontColor black
+skinparam legendFontSize 12
+skinparam titleFontSize 16
+' bordes negros en todos los elementos (en gris casi no se ven al fotocopiar)
+skinparam activityBorderColor black
+skinparam activityBorderThickness 1.5
+skinparam activityDiamondBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam artifactBorderColor black
+skinparam artifactBorderThickness 1.5
+skinparam actorBorderColor black
+skinparam participantBorderColor black
+skinparam participantBorderThickness 1.5
+skinparam usecaseBorderColor black
+skinparam cloudBorderColor black
+skinparam databaseBorderColor black
+skinparam nodeBorderColor black
+skinparam classBorderColor black
+skinparam componentBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam actorStyle awesome
+skinparam BoxPadding 15
+skinparam ParticipantPadding 18
+skinparam sequenceGroupHeaderFontStyle bold
+skinparam sequence {
+    ArrowColor darkgreen
+    LifeLineBorderColor black
+    LifeLineBorderThickness 2
+    LifeLineBackgroundColor #FFFFFF
+    GroupBorderColor black
+    GroupBodyBackgroundColor #FFFFFF
+    GroupHeaderFontColor black
+    GroupBackgroundColor #FFFFFF
+    ReferenceBackgroundColor #FFFFFF
+    DividerBackgroundColor #FFFFFF
+}
+skinparam participant {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam database {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+
+title Investing AI — Puerta de estabilidad y fidelidad antes de mostrar una razón
+autonumber
+actor "Analista" as A
+participant "Panel" as P
+participant "Explicador LIME" as L
+participant "Modelo\n(Gradient Boosting)" as M
+A -> P : pedir «¿por qué?» del día
+P -> L : explicar(caso, 30 semillas)
+loop 30 semillas
+  L -> M : probabilidades de 5 000 filas cercanas
+  M --> L : probabilidades
+end
+L -> L : fidelidad R² media y frecuencia en top-3
+alt R² ≥ 0,5 y razones estables
+  L --> P : razones principales + R²
+  P --> A : mostrar razones y desempeño del modelo
+else sustituto infiel o razones inestables
+  L --> P : «explicación no confiable»
+  P --> A : mostrar el aviso, sin razones
+end
+@enduml

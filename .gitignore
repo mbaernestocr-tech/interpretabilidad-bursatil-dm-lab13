@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+# salidas que escriben la Guia 5 y los scripts al ejecutarse (las copias de muestra estan en tablero/)
+/notebooks/09_Tablero_Transparencia_InvestingAI.html
+/notebooks/investing_ai_transparencia.json
+/notebooks/*.jsonl
+/notebooks/modelos/
+/notebooks/mlruns/
+/scripts_grupales/*.csv
+/scripts_grupales/*.json
+/scripts_grupales/*.jsonl
+/scripts_grupales/*.html
+/scripts_grupales/*.js
+/scripts_grupales/m*_salida.txt
+/scripts_grupales/modelos/

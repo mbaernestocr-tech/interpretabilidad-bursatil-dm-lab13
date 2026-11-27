@@ -1,0 +1,111 @@
+@startuml
+' =============================================
+' PROTOCOLO DM v2 (BLANCO, IMPRIMIBLE) · DIAGRAMAS DE DESPLIEGUE UML · BATD
+' =============================================
+skinparam style strictuml
+skinparam RoundCorner 15
+skinparam Padding 8
+skinparam defaultFontName "Arial"
+skinparam backgroundColor white
+skinparam Shadowing false
+skinparam dpi 220
+skinparam ArrowThickness 1.5
+skinparam defaultFontStyle bold
+skinparam noteFontStyle bold
+skinparam ArrowColor darkgreen
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor black
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor black
+skinparam noteFontColor #000000
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor black
+skinparam legendFontColor black
+skinparam legendFontSize 12
+skinparam titleFontSize 16
+' bordes negros en todos los elementos (en gris casi no se ven al fotocopiar)
+skinparam activityBorderColor black
+skinparam activityBorderThickness 1.5
+skinparam activityDiamondBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam artifactBorderColor black
+skinparam artifactBorderThickness 1.5
+skinparam actorBorderColor black
+skinparam participantBorderColor black
+skinparam participantBorderThickness 1.5
+skinparam usecaseBorderColor black
+skinparam cloudBorderColor black
+skinparam databaseBorderColor black
+skinparam nodeBorderColor black
+skinparam classBorderColor black
+skinparam componentBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam node {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    BorderThickness 2
+}
+skinparam artifact {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam cloud {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam database {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam frame {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam folder {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+
+title Investing AI — Despliegue con GitHub Actions y GitHub Pages (sin Colab ni ngrok)
+cloud "Yahoo Finance\n<<externo>>" as Y
+node "Repositorio GitHub\n<<git>>" as G {
+  artifact "pipeline/explicabilidad.py" as PY
+  artifact "explicabilidad_datos/\n14_explicabilidad.json" as J
+  artifact "explicabilidad.html" as H
+}
+node "GitHub Actions\n<<runner ubuntu>>" as RA
+node "GitHub Pages\n<<sitio estático>>" as GP
+node "Computadora del usuario\n<<navegador>>" as N
+RA --> G : leer código (checkout)
+RA --> Y : descargar precios (HTTPS)
+RA --> G : confirmar JSON validado
+RA --> GP : pedir reconstrucción
+G --> GP : publicar archivos
+N --> GP : HTTPS
+@enduml

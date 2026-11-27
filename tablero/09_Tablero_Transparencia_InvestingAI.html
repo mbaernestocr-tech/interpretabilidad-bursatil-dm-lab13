@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Investing AI · Transparencia (Laboratorio 13)</title>
+<style>
+:root{--pt-fondo:#fff;--pt-texto:#161616;--pt-panel:#f2f4f7;--pt-borde:#8c8c8c;--pt-acento:#800000;--pt-barra:#5a6a85}
+@media (prefers-color-scheme:dark){:root{--pt-fondo:#111418;--pt-texto:#eef0f3;--pt-panel:#1c2128;--pt-borde:#6b7280;--pt-acento:#ff9a9a;--pt-barra:#9fb3d1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pt-fondo);color:var(--pt-texto);font-family:Calibri,Arial,sans-serif;line-height:1.45}
+a.saltar{position:absolute;left:-999px}a.saltar:focus{left:8px;top:8px;background:var(--pt-fondo);padding:.4rem}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 16px}
+header h1{margin:.8rem 0 .2rem;font-size:1.45rem}
+.pt-meta{margin:.4rem 0}.pt-aviso{border:2px solid var(--pt-acento);padding:.5rem .8rem;font-weight:700}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:2px solid var(--pt-borde);margin:1rem 0}
+.pt-tabs button{font:inherit;padding:.5rem .8rem;border:1px solid var(--pt-borde);border-bottom:0;background:var(--pt-fondo);color:var(--pt-texto);cursor:pointer}
+.pt-tabs button[aria-selected="true"]{font-weight:700;border-top:4px solid var(--pt-acento);background:var(--pt-panel)}
+.pt-tabs button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.pt-tabla{overflow-x:auto}.pt-tabla table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem;font-size:.93rem}
+.pt-tabla caption{text-align:left;font-weight:700;padding:.2rem 0}.pt-tabla th,.pt-tabla td{border:1px solid var(--pt-borde);padding:.35rem .5rem;text-align:left;vertical-align:top}
+.pt-tabla thead th{background:var(--pt-panel)}figure{margin:.8rem 0}figcaption{font-weight:700}svg{width:100%;max-width:820px;height:auto}
+.pt-txt,.pt-val{font:12px Arial,sans-serif;fill:var(--pt-texto)}.pt-pos{fill:var(--pt-barra);stroke:var(--pt-texto);stroke-width:.8}.pt-neg{stroke:var(--pt-texto);stroke-width:.8}
+.pt-raya{stroke:var(--pt-texto);stroke-width:2}.pt-eje{stroke:var(--pt-texto);stroke-width:1.2}.pt-base{stroke:var(--pt-texto);stroke-width:1;stroke-dasharray:4 3}
+.pt-ins{display:inline-block;border:2px solid;padding:0 .4rem;font-weight:700}.pt-si{border-style:solid}.pt-no{border-style:dashed}
+.pt-senal{font-weight:700}.pt-estado{font-size:1.15rem}.pt-nota{border-left:4px solid var(--pt-borde);padding-left:.6rem}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header>
+  <h1>Sistema Web Integrado Investing AI — Transparencia, explicabilidad y monitoreo</h1>
+  <p>Minería de Datos en Python (DM + Py) · FISI · UNMSM · 2026-II · Laboratorio 13 · Prof. Ernesto D. Cancho-Rodríguez</p>
+</header>
+<main id="contenido">
+  <div id="panel"></div>
+  <section aria-labelledby="h-cargar">
+    <h2 id="h-cargar">Cargar otro JSON del mismo contrato</h2>
+    <p><label for="archivo">Archivo <code>investing_ai_transparencia.json</code> de su grupo:</label> <input id="archivo" type="file" accept="application/json,.json"></p>
+    <p id="estado-carga" role="status"></p>
+  </section>
+</main>
+<footer><p>Datos: Yahoo Finance (cierre del 19-nov-2026, 28 activos) y modelos del Tema 13. Material educativo; no es asesoría de inversión.</p></footer>
+<script>
+/* Panel de transparencia de Investing AI — contrato "investing-ai-transparencia/1.0".
+ * JavaScript sin dependencias. Uso: PanelTransparencia.pintar(elementoRaiz, datos)
+ * Accesibilidad: pestañas con teclado, cada gráfico SVG tiene su tabla, la información no depende del color. */
+(function () {
+  "use strict";
+  const esc = (s) => String(s == null ? "—" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const num = (x, d = 3) => (x == null || Number.isNaN(Number(x)) ? "—" : Number(x).toLocaleString("es-PE", { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const sig = (x, d = 3) => (x > 0 ? "+" : "") + num(x, d);
+
+  function tabla(titulo, cab, filas) {
+    return `<div class="pt-tabla"><table><caption>${esc(titulo)}</caption><thead><tr>${cab.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>` +
+      `<tbody>${filas.map((f) => `<tr>${f.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+
+  // Barras horizontales con signo: positivo = relleno; negativo = rayado. El valor siempre va escrito.
+  function barras(items, { titulo, unidad = "", decimales = 3 } = {}) {
+    if (!items || !items.length) return "";
+    const W = 760, fila = 24, izq = 170, der = 90, H = items.length * fila + 28;
+    const max = Math.max(...items.map((d) => Math.abs(d.valor)), 1e-12);
+    const hayNeg = items.some((d) => d.valor < 0);
+    const cero = hayNeg ? izq + (W - izq - der) / 2 : izq;
+    const esc_ = (hayNeg ? (W - izq - der) / 2 : W - izq - der) / max;
+    const id = "r" + Math.random().toString(36).slice(2, 8);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo || "Barras")}"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="pt-raya"/></pattern></defs>`;
+    items.forEach((d, i) => {
+      const y = 6 + i * fila, w = Math.abs(d.valor) * esc_, x = d.valor >= 0 ? cero : cero - w;
+      s += `<text x="${izq - 8}" y="${y + 14}" text-anchor="end" class="pt-txt">${esc(d.variable || d.grupo || d.activo)}</text>`;
+      s += `<rect x="${x}" y="${y + 2}" width="${Math.max(w, 1)}" height="${fila - 7}" class="${d.valor >= 0 ? "pt-pos" : "pt-neg"}" ${d.valor < 0 ? `fill="url(#${id})"` : ""}/>`;
+      s += `<text x="${d.valor >= 0 ? x + w + 5 : x - 5}" y="${y + 14}" text-anchor="${d.valor >= 0 ? "start" : "end"}" class="pt-val">${sig(d.valor, decimales)}</text>`;
+    });
+    s += `<line x1="${cero}" x2="${cero}" y1="2" y2="${H - 20}" class="pt-eje"/><text x="${cero}" y="${H - 5}" text-anchor="middle" class="pt-val">0 ${esc(unidad)}</text></svg>`;
+    return `<figure><figcaption>${esc(titulo || "")}</figcaption>${s}</figure>` +
+      `<details><summary>Ver como tabla</summary>${tabla(titulo || "Valores", ["Variable", "Valor " + unidad], items.map((d) => [esc(d.variable || d.grupo || d.activo), sig(d.valor, decimales + 1)]))}</details>`;
+  }
+
+  function cascada(loc, unidad) {
+    const c = [...loc.contribuciones].sort((a, b) => Math.abs(b.valor) - Math.abs(a.valor)).slice(0, 7);
+    const resto = loc.salida - loc.base - c.reduce((s, d) => s + d.valor, 0);
+    const items = Math.abs(resto) > 1e-6 ? [...c, { variable: "resto de variables", valor: resto }] : c;
+    let acum = loc.base;
+    const pasos = items.map((d) => { const ini = acum; acum += d.valor; return { ...d, ini, fin: acum }; });
+    const vals = [loc.base, ...pasos.map((p) => p.fin)];
+    const lo = Math.min(...vals), hi = Math.max(...vals), margen = (hi - lo || 1) * 0.18;
+    const W = 760, fila = 24, izq = 170, der = 40, H = pasos.length * fila + 40;
+    const X = (v) => izq + ((v - lo + margen) / (hi - lo + 2 * margen)) * (W - izq - der);
+    const id = "c" + Math.random().toString(36).slice(2, 8);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cascada desde el valor base hasta la salida"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="pt-raya"/></pattern></defs>`;
+    pasos.forEach((p, i) => {
+      const y = 6 + i * fila, x1 = X(Math.min(p.ini, p.fin)), x2 = X(Math.max(p.ini, p.fin));
+      s += `<text x="${izq - 8}" y="${y + 14}" text-anchor="end" class="pt-txt">${esc(p.variable)}</text>`;
+      s += `<rect x="${x1}" y="${y + 2}" width="${Math.max(x2 - x1, 1)}" height="${fila - 7}" class="${p.valor >= 0 ? "pt-pos" : "pt-neg"}" ${p.valor < 0 ? `fill="url(#${id})"` : ""}/>`;
+      s += `<text x="${p.valor >= 0 ? x2 + 4 : x1 - 4}" y="${y + 14}" text-anchor="${p.valor >= 0 ? "start" : "end"}" class="pt-val">${sig(p.valor)}</text>`;
+    });
+    s += `<line x1="${X(loc.base)}" x2="${X(loc.base)}" y1="2" y2="${H - 28}" class="pt-base"/><line x1="${X(loc.salida)}" x2="${X(loc.salida)}" y1="2" y2="${H - 28}" class="pt-eje"/>`;
+    s += `<text x="${izq}" y="${H - 8}" class="pt-val">base ${num(loc.base)} → salida ${num(loc.salida)} ${esc(unidad)}</text></svg>`;
+    const suma = loc.base + loc.contribuciones.reduce((a, d) => a + d.valor, 0);
+    return `<figure><figcaption>¿Por qué? ${esc(loc.activo)} · ${esc(loc.fecha || "")}</figcaption>${s}</figure>` +
+      `<details><summary>Ver como tabla y comprobar la aditividad</summary>${tabla("Contribuciones", ["Variable", "Contribución"], loc.contribuciones.map((d) => [esc(d.variable), sig(d.valor, 4)]))}` +
+      `<p>base + suma de contribuciones = ${num(suma, 4)} · salida del modelo = ${num(loc.salida, 4)} ${Math.abs(suma - loc.salida) < 2e-3 ? "✔ coincide" : "(las contribuciones listadas están recortadas)"}</p></details>`;
+  }
+
+  const insignia = (v) => `<span class="pt-ins ${/^con señal/i.test(v) ? "pt-si" : "pt-no"}">${/^con señal/i.test(v) ? "▲" : "■"} ${esc(v)}</span>`;
+
+  const VISTAS = {
+    transparencia: { titulo: "Fichas de modelos", tiene: (d) => d.fichas && d.fichas.length, html: (d) => `<p>Cada explicación se lee junto al desempeño del modelo. <strong>Explicar no es demostrar que acierta.</strong></p>` +
+      tabla("Fichas de modelos", ["Modelo", "Familia", "Métrica", "Referencia ingenua", "Veredicto", "Versión"], d.fichas.map((f) => [esc(f.nombre), esc(f.familia),
+        `${esc(f.metrica.nombre)} ${num(f.metrica.valor)}${f.metrica.ic95 ? ` (IC 95 %: ${num(f.metrica.ic95[0])} a ${num(f.metrica.ic95[1])})` : ""}`,
+        `${esc(f.referencia.nombre)}: ${num(f.referencia.valor)}`, insignia(f.veredicto), `<code>${esc(f.version)}</code>`])) },
+    clasificacion: { titulo: "Clasificación", tiene: (d) => porFamilia(d, "clasificacion").length, html: (d) => explicaciones(d, "clasificacion") },
+    regresion: { titulo: "Regresión", tiene: (d) => porFamilia(d, "regresion").length, html: (d) => explicaciones(d, "regresion") },
+    optimizacion: { titulo: "Optimización", tiene: (d) => d.optimizacion && d.optimizacion.length, html: (d) => d.optimizacion.map((o) =>
+      `<h3>${esc(o.nombre)}</h3><p>Sharpe de la cartera ${num(o.sharpe, 2)} (no es un resultado fuera de muestra) · retorno ${num(o.retorno_pct, 2)} % · volatilidad ${num(o.volatilidad_pct, 2)} %. ${esc(o.definicion_shapley || "")}</p>` +
+      tabla("Tres preguntas por activo", ["Activo", "Peso %", "Aporte al retorno (pp)", "Aporte al riesgo (pp)", "Shapley del Sharpe",
+        o.activos[0].mu_pronostico_pp != null ? "Del retorno: pronóstico + CAPM (pp)" : "Rango plausible del peso %"],
+        [...o.activos].sort((a, b) => b.peso_pct - a.peso_pct).map((a) => [esc(a.activo), num(a.peso_pct, 2), num(a.contrib_retorno_pp, 2), num(a.contrib_riesgo_pp, 2), num(a.shapley_sharpe, 3),
+          a.mu_pronostico_pp != null ? `${num(a.mu_pronostico_pp, 2)} + ${num(a.mu_capm_pp, 2)}` : a.p5_peso_pct != null ? `${num(a.p5_peso_pct, 0)} – ${num(a.p95_peso_pct, 0)}` : "—"])) +
+      barras(o.activos.map((a) => ({ variable: a.activo, valor: a.shapley_sharpe })).sort((a, b) => b.valor - a.valor), { titulo: "Valor de Shapley de cada activo sobre el Sharpe", decimales: 3 }) +
+      (o.fuera_de_muestra ? tabla("Honestidad: fuera de muestra", ["Cartera", "Sharpe en la estimación", "Sharpe fuera de muestra"],
+        o.fuera_de_muestra.map((r) => [esc(r.cartera), num(r["Sharpe en la estimación"], 2), num(r["Sharpe fuera"], 2)])) : "")).join("") },
+    recomendaciones: { titulo: "Recomendaciones", tiene: (d) => d.recomendaciones, html: (d) => {
+      const r = d.recomendaciones;
+      return `<p class="pt-aviso" role="note">AUC de ranking walk-forward: ${num(r.auc_ranking, 2)} (azar: 0,50). ${esc(r.aviso)}</p>` +
+        tabla("¿Por qué cada señal?", ["Activo", "Señal", "P conjunto", "Razones principales (modelo explicado, log-odds)"], r.activos.map((a) => [esc(a.activo + (a.nombre ? " · " + a.nombre : "")),
+          `<span class="pt-senal">${esc(a.senal)}</span>`, num(a.p_conjunto), a.contribuciones.slice(0, 3).map((c) => `${esc(c.variable)} (${sig(c.valor)})`).join("; ")])) +
+        (r.cruce_optimizador ? `<h3>Dos módulos, dos preguntas</h3><p>${esc(r.cruce_optimizador)}</p>` : ""); } },
+    monitoreo: { titulo: "Monitoreo", tiene: (d) => d.monitoreo, html: (d) => {
+      const m = d.monitoreo, icono = { VERDE: "●", "ÁMBAR": "▲", ROJO: "■" }[m.estado] || "?";
+      return `<p class="pt-estado">Estado: <strong>${icono} ${esc(m.estado)}</strong></p><p>${esc(m.regla)}</p><p>${esc(m.lectura || "")}</p>` +
+        tabla("Deriva de las variables (últimas 63 sesiones frente a la referencia)", ["Variable", "PSI", "Umbral calibrado", "¿Alarma?"],
+          m.variables.map((v) => [esc(v.variable), num(v.psi_63, 2), num(v.umbral, 2), v.alarma ? "■ SÍ" : "no"])) +
+        (m.trimestres ? barras(m.trimestres.map((t) => ({ variable: t.trimestre, valor: t.habilidad_brier })), { titulo: "Habilidad Brier por trimestre (> 0 mejor que la tasa base)" }) +
+          tabla("Deriva y desempeño por trimestre", ["Trimestre", "Variables en alarma", "Habilidad Brier", "AUC"], m.trimestres.map((t) => [esc(t.trimestre), esc(t.variables_en_alarma), num(t.habilidad_brier), num(t.auc)])) : ""); } },
+    auditoria: { titulo: "Auditoría", tiene: (d) => d.auditoria, html: (d) => {
+      const a = d.auditoria;
+      return (a.reproduccion ? `<p class="pt-estado">${a.reproduccion.ok ? "✔" : "✘"} Reproducción de ${esc(a.reproduccion.registros)} predicciones registradas: ${a.reproduccion.ok ? "coinciden" : "NO coinciden"}</p>` : "") +
+        (a.huellas ? tabla("Huellas de datos", ["Archivo o conjunto", "SHA-256 (primeros 16)"], a.huellas.map((h) => [esc(h.nombre), `<code>${esc(h.sha256)}</code>`])) : "") +
+        (a.politicas ? tabla("Política de reentrenamiento (walk-forward)", ["Política", "Reentrenamientos", "Brier", "Habilidad Brier", "AUC agrupado"],
+          a.politicas.map((p) => [esc(p.politica), esc(p.reentrenamientos), num(p.brier), num(p.habilidad), num(p.auc)])) : "") +
+        (a.versiones ? `<p>Versiones: ${Object.entries(a.versiones).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")}</p>` : ""); } },
+  };
+
+  const porFamilia = (d, fam) => (d.explicaciones || []).filter((e) => e.familia === fam);
+
+  function explicaciones(d, fam) {
+    return porFamilia(d, fam).map((e) => {
+      const f = (d.fichas || []).find((x) => x.id === e.id);
+      let h = `<h3>${esc(e.nombre)}</h3>${f ? `<p>${esc(f.metrica.nombre)} ${num(f.metrica.valor)} · ${esc(f.referencia.nombre)} ${num(f.referencia.valor)} · ${insignia(f.veredicto)}</p>` : ""}`;
+      if (e.global) h += barras(e.global, { titulo: "Importancia global: media de |SHAP|", unidad: e.unidades, decimales: 3 });
+      if (e.permutacion) h += barras(e.permutacion, { titulo: "Importancia por permutación en la prueba (caída de la métrica)", decimales: 3 });
+      if (e.grupos) h += barras(e.grupos, { titulo: "SHAP agrupado del caso local", unidad: e.unidades });
+      if (e.locales && e.locales.length) {
+        const idSel = "sel-" + e.id;
+        h += `<label for="${idSel}">Caso a explicar: </label><select id="${idSel}" data-exp="${esc(e.id)}">${e.locales.map((l, i) => `<option value="${i}">${esc(l.activo)} · ${esc(l.fecha || "")}</option>`).join("")}</select>` +
+          `<div class="pt-local" data-local="${esc(e.id)}">${local(e, 0)}</div>`;
+      }
+      if (e.lime) h += `<h4>LIME con puerta de estabilidad y fidelidad</h4><p>Fidelidad R² media ${num(e.lime.r2, 2)} · ${e.lime.se_muestra ? "razones estables: <strong>" + e.lime.razones.map((r) => esc(r)).join(", ") + "</strong>" : "<strong>no se muestra: el modelo sustituto no imita al modelo</strong>"}.</p>`;
+      if (e.nota) h += `<p class="pt-nota">${esc(e.nota)}</p>`;
+      return `<section>${h}</section>`;
+    }).join("");
+  }
+
+  function local(e, i) {
+    const l = e.locales[i];
+    return (l.probabilidad != null ? `<p>Probabilidad del modelo: <strong>${num(l.probabilidad)}</strong> (las contribuciones suman en ${esc(e.unidades)}, no en probabilidad).</p>` : "") + cascada(l, e.unidades);
+  }
+
+  function pintar(raiz, datos) {
+    if (!datos || datos.contrato !== "investing-ai-transparencia/1.0") {
+      raiz.innerHTML = '<p class="pt-aviso" role="alert">El archivo no cumple el contrato «investing-ai-transparencia/1.0».</p>';
+      return false;
+    }
+    const claves = Object.keys(VISTAS).filter((k) => VISTAS[k].tiene(datos));
+    raiz.innerHTML = `<p class="pt-meta">Origen: <strong>${esc(datos.origen)}</strong> · corte de datos: <strong>${esc(datos.corte)}</strong></p>` +
+      `<p class="pt-aviso" role="note">${esc(datos.aviso || "Material educativo. No es asesoría de inversión.")}</p>` +
+      `<div class="pt-tabs" role="tablist" aria-label="Secciones de transparencia">${claves.map((k, i) => `<button role="tab" id="tab-${k}" aria-controls="vista-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${VISTAS[k].titulo}</button>`).join("")}</div>` +
+      claves.map((k, i) => `<div role="tabpanel" id="vista-${k}" aria-labelledby="tab-${k}" ${i ? "hidden" : ""}><h2>${VISTAS[k].titulo}</h2>${VISTAS[k].html(datos)}</div>`).join("");
+    const botones = [...raiz.querySelectorAll('[role="tab"]')];
+    const activar = (b) => { botones.forEach((x) => { const on = x === b; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; raiz.querySelector("#" + x.getAttribute("aria-controls")).hidden = !on; }); };
+    botones.forEach((b, i) => {
+      b.addEventListener("click", () => activar(b));
+      b.addEventListener("keydown", (ev) => {
+        const j = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? botones.length - 1 : null;
+        if (j === null) return;
+        ev.preventDefault(); const sig_ = botones[(j + botones.length) % botones.length]; sig_.focus(); activar(sig_);
+      });
+    });
+    raiz.querySelectorAll("select[data-exp]").forEach((s) => s.addEventListener("change", () => {
+      const e = datos.explicaciones.find((x) => x.id === s.dataset.exp);
+      raiz.querySelector(`[data-local="${s.dataset.exp}"]`).innerHTML = local(e, Number(s.value));
+    }));
+    return true;
+  }
+
+  const ESTILOS = `.pt-meta{margin:.4rem 0}.pt-aviso{border:2px solid var(--pt-acento);padding:.5rem .8rem;font-weight:700}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:2px solid var(--pt-borde);margin:1rem 0}
+.pt-tabs button{font:inherit;padding:.5rem .8rem;border:1px solid var(--pt-borde);border-bottom:0;background:var(--pt-fondo);color:var(--pt-texto);cursor:pointer}
+.pt-tabs button[aria-selected="true"]{font-weight:700;border-top:4px solid var(--pt-acento);background:var(--pt-panel)}
+.pt-tabs button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.pt-tabla{overflow-x:auto}.pt-tabla table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem;font-size:.93rem}
+.pt-tabla caption{text-align:left;font-weight:700;padding:.2rem 0}.pt-tabla th,.pt-tabla td{border:1px solid var(--pt-borde);padding:.35rem .5rem;text-align:left;vertical-align:top}
+.pt-tabla thead th{background:var(--pt-panel)}figure{margin:.8rem 0}figcaption{font-weight:700}svg{width:100%;max-width:820px;height:auto}
+.pt-txt,.pt-val{font:12px Arial,sans-serif;fill:var(--pt-texto)}.pt-pos{fill:var(--pt-barra);stroke:var(--pt-texto);stroke-width:.8}.pt-neg{stroke:var(--pt-texto);stroke-width:.8}
+.pt-raya{stroke:var(--pt-texto);stroke-width:2}.pt-eje{stroke:var(--pt-texto);stroke-width:1.2}.pt-base{stroke:var(--pt-texto);stroke-width:1;stroke-dasharray:4 3}
+.pt-ins{display:inline-block;border:2px solid;padding:0 .4rem;font-weight:700}.pt-si{border-style:solid}.pt-no{border-style:dashed}
+.pt-senal{font-weight:700}.pt-estado{font-size:1.15rem}.pt-nota{border-left:4px solid var(--pt-borde);padding-left:.6rem}`;
+
+  window.PanelTransparencia = { pintar, ESTILOS };
+})();
+
+</script>
+<script>
+const DATOS = {"contrato": "investing-ai-transparencia/1.0", "origen": "Laboratorio 13 (modelos del Tema 13)", "corte": "2026-11-19", "aviso": "Material educativo. No es asesoría de inversión. Explicar un modelo no demuestra que acierte.", "fichas": [{"id": "vol_gb", "nombre": "SPY · alta volatilidad (Gradient Boosting)", "familia": "clasificacion", "metrica": {"nombre": "AUC prueba", "valor": 0.8404, "ic95": [0.7544, 0.9156]}, "referencia": {"nombre": "azar", "valor": 0.5}, "veredicto": "con señal en la prueba (IC sobre 0,50)", "version": "c907f9fdb7f7"}, {"id": "vol_log", "nombre": "SPY · alta volatilidad (logística)", "familia": "clasificacion", "metrica": {"nombre": "AUC prueba", "valor": 0.8307, "ic95": [0.7387, 0.9172]}, "referencia": {"nombre": "azar", "valor": 0.5}, "veredicto": "con señal en la prueba (IC sobre 0,50)", "version": "4da49219695f"}, {"id": "crash_log", "nombre": "SPY · caída ≥ 4 % en 10 sesiones (logística)", "familia": "clasificacion", "metrica": {"nombre": "AUC prueba", "valor": 0.6903, "ic95": [0.5946, 0.7716]}, "referencia": {"nombre": "azar", "valor": 0.5}, "veredicto": "con señal en la prueba (IC sobre 0,50)", "version": "217e3bd59428"}, {"id": "dir_log", "nombre": "SPY · dirección a 5 sesiones (logística)", "familia": "clasificacion", "metrica": {"nombre": "AUC prueba", "valor": 0.497, "ic95": [0.4476, 0.5486]}, "referencia": {"nombre": "azar", "valor": 0.5}, "veredicto": "sin señal demostrada (el IC incluye 0,50)", "version": "5717ab113341"}, {"id": "volreg_xgb", "nombre": "SPY · volatilidad de las próximas 22 sesiones (XGBoost)", "familia": "regresion", "metrica": {"nombre": "mejora del MAE % sobre persistencia", "valor": 15.55, "ic95": [-3.85, 36.55]}, "referencia": {"nombre": "persistencia", "valor": 0.0}, "veredicto": "sin señal demostrada (el IC incluye 0)", "version": "108162b5304c"}, {"id": "maxsharpe_10", "nombre": "Portafolio de 10 activos · máximo Sharpe (tope 30 %)", "familia": "optimizacion", "metrica": {"nombre": "Sharpe fuera de muestra", "valor": 0.8698}, "referencia": {"nombre": "1/N", "valor": 0.9908}, "veredicto": "sin señal demostrada: no supera a 1/N fuera de muestra", "version": "6fd0a7435576"}, {"id": "seleccion_t13", "nombre": "Sistema de recomendaciones de 10 activos (Tema 13)", "familia": "seleccion", "metrica": {"nombre": "AUC de ranking walk-forward (T13)", "valor": 0.5}, "referencia": {"nombre": "azar", "valor": 0.5}, "veredicto": "sin señal demostrada: no se distingue del azar", "version": "T13-G5"}], "explicaciones": [{"id": "vol_gb", "familia": "clasificacion", "nombre": "SPY · alta volatilidad (Gradient Boosting)", "unidades": "log-odds", "global": [{"variable": "vix", "valor": 0.67408}, {"variable": "parkinson", "valor": 0.21246}, {"variable": "vol_66", "valor": 0.14057}, {"variable": "vol_22", "valor": 0.09468}, {"variable": "rango_22", "valor": 0.07802}, {"variable": "dist_sma50", "valor": 0.0759}, {"variable": "ret_22", "valor": 0.0326}, {"variable": "d_vix", "valor": 0.03136}], "permutacion": [{"variable": "vix", "valor": 0.2188, "desv": 0.014}, {"variable": "parkinson", "valor": 0.021, "desv": 0.0059}, {"variable": "vol_22", "valor": 0.0148, "desv": 0.0027}, {"variable": "dist_sma50", "valor": 0.0063, "desv": 0.0025}, {"variable": "ret_22", "valor": 0.0025, "desv": 0.0015}, {"variable": "vol_5", "valor": 0.0004, "desv": 0.0003}, {"variable": "ret_1", "valor": -0.0001, "desv": 0.0002}, {"variable": "d_volumen", "valor": -0.0001, "desv": 0.0003}], "grupos": [{"grupo": "VIX", "valor": 1.86228}, {"grupo": "volatilidad realizada", "valor": 0.45924}, {"grupo": "tendencia", "valor": 0.32875}, {"grupo": "retornos", "valor": 0.22012}, {"grupo": "volumen", "valor": 0.00937}], "locales": [{"fecha": "2026-11-19", "activo": "SPY", "base": -0.97408, "salida": 1.90566, "probabilidad": 0.8705, "contribuciones": [{"variable": "vix", "valor": 1.75554}, {"variable": "parkinson", "valor": 0.35271}, {"variable": "dist_sma50", "valor": 0.29887}, {"variable": "ret_5", "valor": 0.15923}, {"variable": "d_vix", "valor": 0.10675}, {"variable": "vol_66", "valor": 0.07071}, {"variable": "vol_22", "valor": 0.06426}, {"variable": "ret_22", "valor": 0.05339}, {"variable": "rango_22", "valor": 0.02987}, {"variable": "vol_5", "valor": -0.02845}, {"variable": "d_volumen", "valor": 0.00937}, {"variable": "ret_1", "valor": 0.0075}]}], "lime": {"r2": 0.8398, "se_muestra": true, "razones": ["vix", "parkinson", "vol_66"]}, "nota": "TreeSHAP exacto: base + suma de contribuciones = log-odds. Con variables correlacionadas lea el SHAP agrupado."}, {"id": "dir_log", "familia": "clasificacion", "nombre": "SPY · dirección a 5 sesiones (logística, sin señal)", "unidades": "caída de AUC", "permutacion": [{"variable": "vol_66", "valor": 0.01525}, {"variable": "ret_1", "valor": 0.00496}, {"variable": "d_vix", "valor": -0.00022}, {"variable": "vol_22", "valor": -0.00041}, {"variable": "vix", "valor": -0.00195}, {"variable": "dist_sma50", "valor": -0.00288}, {"variable": "ret_22", "valor": -0.00307}, {"variable": "parkinson", "valor": -0.00383}], "nota": "Se muestra a propósito: un modelo sin señal también produce barras de importancia. Mire la escala: la mayor es 0.015, frente a 0.674 de |SHAP| del VIX en el modelo con señal (unidades distintas)."}, {"id": "volreg_xgb", "familia": "regresion", "nombre": "SPY · volatilidad de las próximas 22 sesiones (XGBoost)", "unidades": "% diario", "global": [{"variable": "vix", "valor": 0.08319}, {"variable": "vol_66", "valor": 0.08121}, {"variable": "dist_sma50", "valor": 0.05863}, {"variable": "vol_22", "valor": 0.05654}, {"variable": "vol_5", "valor": 0.02681}, {"variable": "parkinson", "valor": 0.02368}, {"variable": "d_volumen", "valor": 0.0142}, {"variable": "d_vix", "valor": 0.00826}], "locales": [{"fecha": "2026-11-19", "activo": "SPY", "base": 0.8584, "salida": 1.57274, "contribuciones": [{"variable": "vix", "valor": 0.28436}, {"variable": "vol_22", "valor": 0.18156}, {"variable": "dist_sma50", "valor": 0.13357}, {"variable": "ret_5", "valor": 0.0948}, {"variable": "vol_5", "valor": -0.06684}, {"variable": "ret_22", "valor": 0.06201}, {"variable": "vol_66", "valor": -0.02461}, {"variable": "parkinson", "valor": 0.02315}, {"variable": "rango_22", "valor": 0.0122}, {"variable": "ret_1", "valor": 0.00685}, {"variable": "d_vix", "valor": 0.00434}, {"variable": "d_volumen", "valor": 0.00294}]}], "nota": "Referencia: persistencia. El regresor del retorno a 22 sesiones tiene R² -0.25: sus explicaciones no deben usarse."}], "optimizacion": [{"id": "maxsharpe_10", "nombre": "Portafolio de 10 activos · máximo Sharpe (tope 30 %)", "ventana": "756 sesiones hasta el corte", "sharpe": 1.9982, "volatilidad_pct": 13.235, "retorno_pct": 26.447, "activos": [{"activo": "BVN", "peso_pct": 8.899, "contrib_riesgo_pp": 1.9668, "contrib_retorno_pp": 3.7025, "shapley_sharpe": 0.19524, "p5_peso_pct": 0.0, "p95_peso_pct": 25.44}, {"activo": "FSM", "peso_pct": 1.034, "contrib_riesgo_pp": 0.2347, "contrib_retorno_pp": 0.4426, "shapley_sharpe": 0.10324, "p5_peso_pct": 0.0, "p95_peso_pct": 16.57}, {"activo": "SCCO", "peso_pct": 0.0, "contrib_riesgo_pp": 0.0, "contrib_retorno_pp": 0.0, "shapley_sharpe": 0.1164, "p5_peso_pct": 0.0, "p95_peso_pct": 18.3}, {"activo": "BHP", "peso_pct": 0.0, "contrib_riesgo_pp": 0.0, "contrib_retorno_pp": 0.0, "shapley_sharpe": 0.01428, "p5_peso_pct": 0.0, "p95_peso_pct": 11.19}, {"activo": "B", "peso_pct": 3.756, "contrib_riesgo_pp": 0.7068, "contrib_retorno_pp": 1.3163, "shapley_sharpe": 0.15226, "p5_peso_pct": 0.0, "p95_peso_pct": 22.84}, {"activo": "AAPL", "peso_pct": 10.942, "contrib_riesgo_pp": 1.4746, "contrib_retorno_pp": 2.6669, "shapley_sharpe": 0.2395, "p5_peso_pct": 0.0, "p95_peso_pct": 30.0}, {"activo": "JPM", "peso_pct": 27.153, "contrib_riesgo_pp": 4.3988, "contrib_retorno_pp": 8.0955, "shapley_sharpe": 0.41343, "p5_peso_pct": 0.0, "p95_peso_pct": 30.0}, {"activo": "XOM", "peso_pct": 18.215, "contrib_riesgo_pp": 2.1114, "contrib_retorno_pp": 3.7533, "shapley_sharpe": 0.28895, "p5_peso_pct": 0.0, "p95_peso_pct": 30.0}, {"activo": "KO", "peso_pct": 30.0, "contrib_riesgo_pp": 2.3422, "contrib_retorno_pp": 6.4704, "shapley_sharpe": 0.44895, "p5_peso_pct": 11.06, "p95_peso_pct": 30.0}, {"activo": "PFE", "peso_pct": 0.0, "contrib_riesgo_pp": 0.0, "contrib_retorno_pp": 0.0, "shapley_sharpe": 0.02596, "p5_peso_pct": 0.0, "p95_peso_pct": 22.54}], "fuera_de_muestra": [{"cartera": "Máximo Sharpe", "Sharpe en la estimación": 1.3094, "retorno anual % fuera": 16.5721, "volatilidad % fuera": 19.0521, "Sharpe fuera": 0.8698}, {"cartera": "Mínima varianza", "Sharpe en la estimación": 1.0759, "retorno anual % fuera": 11.0355, "volatilidad % fuera": 15.5463, "Sharpe fuera": 0.7098}, {"cartera": "1/N", "Sharpe en la estimación": 0.7737, "retorno anual % fuera": 20.8245, "volatilidad % fuera": 21.018, "Sharpe fuera": 0.9908}], "definicion_shapley": "Shapley: el valor de una coalición es el Sharpe máximo que se alcanza optimizando solo esos activos (tope 30 % o 1/k)."}], "recomendaciones": {"auc_ranking": 0.5, "aviso": "El modelo de selección no se distingue del azar: la explicación no es una razón para invertir.", "activos": [{"activo": "BVN", "nombre": "Buenaventura (Perú)", "senal": "COMPRAR", "p_conjunto": 0.5681, "p_xgboost": 0.6239, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rel_dist", "valor": 0.16724}, {"variable": "rango_22", "valor": 0.1413}, {"variable": "rel_ret_22", "valor": 0.06847}, {"variable": "vol_22", "valor": 0.06149}, {"variable": "dist_sma50", "valor": 0.06138}, {"variable": "rel_vol_22", "valor": -0.0362}, {"variable": "vix", "valor": 0.02707}, {"variable": "ret_1", "valor": 0.01209}, {"variable": "ret_5", "valor": 0.00758}, {"variable": "d_vix", "valor": -0.0069}, {"variable": "ret_22", "valor": 0.00388}]}, {"activo": "SCCO", "nombre": "Southern Copper", "senal": "COMPRAR", "p_conjunto": 0.5462, "p_xgboost": 0.5692, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rango_22", "valor": 0.14007}, {"variable": "vol_22", "valor": 0.11271}, {"variable": "rel_dist", "valor": -0.08062}, {"variable": "rel_ret_22", "valor": 0.06847}, {"variable": "dist_sma50", "valor": 0.05611}, {"variable": "rel_vol_22", "valor": -0.04918}, {"variable": "vix", "valor": 0.02312}, {"variable": "ret_5", "valor": 0.00758}, {"variable": "d_vix", "valor": -0.0069}, {"variable": "ret_1", "valor": 0.00498}, {"variable": "ret_22", "valor": 0.00388}]}, {"activo": "FSM", "nombre": "Fortuna Mining", "senal": "COMPRAR", "p_conjunto": 0.5272, "p_xgboost": 0.5561, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rango_22", "valor": 0.13953}, {"variable": "vol_22", "valor": 0.12135}, {"variable": "rel_dist", "valor": -0.09299}, {"variable": "rel_vol_22", "valor": -0.0469}, {"variable": "dist_sma50", "valor": 0.03612}, {"variable": "rel_ret_22", "valor": 0.03574}, {"variable": "vix", "valor": 0.01539}, {"variable": "ret_1", "valor": 0.01333}, {"variable": "ret_5", "valor": 0.00808}, {"variable": "d_vix", "valor": -0.0069}, {"variable": "ret_22", "valor": 0.00388}]}, {"activo": "XOM", "nombre": "ExxonMobil", "senal": "MANTENER", "p_conjunto": 0.5262, "p_xgboost": 0.5441, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rango_22", "valor": 0.14394}, {"variable": "rel_dist", "valor": 0.06313}, {"variable": "rel_vol_22", "valor": 0.04114}, {"variable": "ret_1", "valor": -0.0371}, {"variable": "vix", "valor": -0.02011}, {"variable": "vol_22", "valor": -0.0193}, {"variable": "ret_5", "valor": 0.01714}, {"variable": "dist_sma50", "valor": -0.01067}, {"variable": "ret_22", "valor": 0.0099}, {"variable": "rel_ret_22", "valor": -0.00703}, {"variable": "d_vix", "valor": -0.00255}]}, {"activo": "BHP", "nombre": "BHP", "senal": "MANTENER", "p_conjunto": 0.5195, "p_xgboost": 0.5377, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rango_22", "valor": 0.15604}, {"variable": "rel_ret_22", "valor": 0.03876}, {"variable": "rel_vol_22", "valor": -0.03584}, {"variable": "rel_dist", "valor": -0.02339}, {"variable": "dist_sma50", "valor": -0.02141}, {"variable": "vix", "valor": 0.01786}, {"variable": "vol_22", "valor": 0.01721}, {"variable": "ret_1", "valor": -0.01111}, {"variable": "ret_5", "valor": 0.00758}, {"variable": "ret_22", "valor": 0.00388}, {"variable": "d_vix", "valor": 0.00281}]}, {"activo": "B", "nombre": "Barrick Mining", "senal": "MANTENER", "p_conjunto": 0.5193, "p_xgboost": 0.5412, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rango_22", "valor": 0.15636}, {"variable": "rel_vol_22", "valor": -0.06551}, {"variable": "rel_ret_22", "valor": 0.05363}, {"variable": "vol_22", "valor": 0.04313}, {"variable": "rel_dist", "valor": -0.02297}, {"variable": "dist_sma50", "valor": -0.02141}, {"variable": "vix", "valor": 0.01539}, {"variable": "ret_5", "valor": 0.00758}, {"variable": "d_vix", "valor": -0.0069}, {"variable": "ret_22", "valor": 0.00388}, {"variable": "ret_1", "valor": 0.00358}]}, {"activo": "PFE", "nombre": "Pfizer", "senal": "MANTENER", "p_conjunto": 0.5068, "p_xgboost": 0.5062, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rel_dist", "valor": 0.09221}, {"variable": "rel_ret_22", "valor": -0.05761}, {"variable": "rango_22", "valor": 0.04426}, {"variable": "rel_vol_22", "valor": 0.0364}, {"variable": "ret_1", "valor": -0.03207}, {"variable": "vix", "valor": -0.02905}, {"variable": "d_vix", "valor": -0.01946}, {"variable": "dist_sma50", "valor": -0.01821}, {"variable": "ret_22", "valor": 0.01026}, {"variable": "vol_22", "valor": -0.00527}, {"variable": "ret_5", "valor": 0.00473}]}, {"activo": "KO", "nombre": "Coca-Cola", "senal": "EVITAR", "p_conjunto": 0.4958, "p_xgboost": 0.4851, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rel_ret_22", "valor": -0.09977}, {"variable": "rel_dist", "valor": 0.0691}, {"variable": "vix", "valor": -0.03164}, {"variable": "rel_vol_22", "valor": 0.0305}, {"variable": "dist_sma50", "valor": 0.02048}, {"variable": "d_vix", "valor": -0.01946}, {"variable": "ret_1", "valor": -0.01933}, {"variable": "vol_22", "valor": -0.00941}, {"variable": "ret_22", "valor": 0.00811}, {"variable": "rango_22", "valor": -0.00773}, {"variable": "ret_5", "valor": 0.00091}]}, {"activo": "JPM", "nombre": "JPMorgan", "senal": "EVITAR", "p_conjunto": 0.4924, "p_xgboost": 0.4904, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rel_ret_22", "valor": -0.09407}, {"variable": "rel_dist", "valor": 0.07678}, {"variable": "rango_22", "valor": 0.04543}, {"variable": "rel_vol_22", "valor": 0.04297}, {"variable": "ret_1", "valor": -0.03653}, {"variable": "vol_22", "valor": -0.03457}, {"variable": "vix", "valor": -0.02623}, {"variable": "dist_sma50", "valor": -0.01927}, {"variable": "d_vix", "valor": -0.0141}, {"variable": "ret_5", "valor": 0.01244}, {"variable": "ret_22", "valor": 0.01025}]}, {"activo": "AAPL", "nombre": "Apple", "senal": "EVITAR", "p_conjunto": 0.4851, "p_xgboost": 0.4717, "base_log_odds": -0.00148, "contribuciones": [{"variable": "rel_ret_22", "valor": -0.09772}, {"variable": "rel_dist", "valor": 0.0691}, {"variable": "vix", "valor": -0.03218}, {"variable": "rango_22", "valor": -0.02718}, {"variable": "ret_1", "valor": -0.02607}, {"variable": "d_vix", "valor": -0.02476}, {"variable": "rel_vol_22", "valor": 0.0241}, {"variable": "vol_22", "valor": -0.01845}, {"variable": "dist_sma50", "valor": 0.01241}, {"variable": "ret_22", "valor": 0.00811}, {"variable": "ret_5", "valor": 0.00091}]}], "cruce_optimizador": "El clasificador marca EVITAR en KO (probabilidad de superar a la mediana en 5 sesiones) y el optimizador le asigna 30 % (máximo Sharpe con 3 años de datos). No es un error: son preguntas, horizontes y ventanas distintos; el sistema debe decirlo."}, "monitoreo": {"estado": "VERDE", "regla": "ROJO: >=3 variables sobre su p95 calibrado o habilidad Brier <= 0 en el último trimestre etiquetado; ÁMBAR: 1-2; VERDE: 0", "variables": [{"variable": "ret_1", "psi_63": 0.29, "umbral": 1.1587, "alarma": false}, {"variable": "ret_5", "psi_63": 0.4166, "umbral": 1.6899, "alarma": false}, {"variable": "ret_22", "psi_63": 0.7016, "umbral": 3.2547, "alarma": false}, {"variable": "vol_5", "psi_63": 1.0218, "umbral": 3.0417, "alarma": false}, {"variable": "vol_22", "psi_63": 2.6116, "umbral": 5.7374, "alarma": false}, {"variable": "vol_66", "psi_63": 3.6327, "umbral": 7.17, "alarma": false}, {"variable": "vix", "psi_63": 2.5506, "umbral": 6.8195, "alarma": false}, {"variable": "d_vix", "psi_63": 0.1629, "umbral": 0.9633, "alarma": false}, {"variable": "parkinson", "psi_63": 0.3235, "umbral": 4.3302, "alarma": false}, {"variable": "dist_sma50", "psi_63": 3.1029, "umbral": 4.3279, "alarma": false}, {"variable": "rango_22", "psi_63": 1.7503, "umbral": 1.7819, "alarma": false}, {"variable": "d_volumen", "psi_63": 0.1143, "umbral": 0.4567, "alarma": false}], "trimestres": [{"trimestre": "2022Q2", "variables_en_alarma": 7, "habilidad_brier": 0.9032, "brier": 0.0474, "auc": null}, {"trimestre": "2022Q3", "variables_en_alarma": 2, "habilidad_brier": 0.6212, "brier": 0.1855, "auc": null}, {"trimestre": "2022Q4", "variables_en_alarma": 5, "habilidad_brier": 0.6624, "brier": 0.1654, "auc": null}, {"trimestre": "2023Q1", "variables_en_alarma": 2, "habilidad_brier": 0.0444, "brier": 0.3756, "auc": 0.2085}, {"trimestre": "2023Q2", "variables_en_alarma": 1, "habilidad_brier": 0.4242, "brier": 0.0556, "auc": 0.2459}, {"trimestre": "2023Q3", "variables_en_alarma": 0, "habilidad_brier": 0.5899, "brier": 0.037, "auc": null}, {"trimestre": "2023Q4", "variables_en_alarma": 0, "habilidad_brier": 0.1434, "brier": 0.1424, "auc": 0.8464}, {"trimestre": "2024Q1", "variables_en_alarma": 2, "habilidad_brier": 0.7027, "brier": 0.0268, "auc": null}, {"trimestre": "2024Q2", "variables_en_alarma": 0, "habilidad_brier": 0.5715, "brier": 0.0386, "auc": null}, {"trimestre": "2024Q3", "variables_en_alarma": 0, "habilidad_brier": 0.0092, "brier": 0.2749, "auc": 0.6912}, {"trimestre": "2024Q4", "variables_en_alarma": 0, "habilidad_brier": -0.3423, "brier": 0.2215, "auc": 0.1442}, {"trimestre": "2025Q1", "variables_en_alarma": 0, "habilidad_brier": 0.2798, "brier": 0.2568, "auc": 0.7175}, {"trimestre": "2025Q2", "variables_en_alarma": 0, "habilidad_brier": 0.7621, "brier": 0.0644, "auc": 0.9968}, {"trimestre": "2025Q3", "variables_en_alarma": 0, "habilidad_brier": 0.6967, "brier": 0.0273, "auc": null}, {"trimestre": "2025Q4", "variables_en_alarma": 0, "habilidad_brier": -0.1743, "brier": 0.1718, "auc": 0.4747}, {"trimestre": "2026Q1", "variables_en_alarma": 1, "habilidad_brier": 0.3074, "brier": 0.1532, "auc": 0.8634}, {"trimestre": "2026Q2", "variables_en_alarma": 0, "habilidad_brier": -0.2896, "brier": 0.2824, "auc": 0.2643}, {"trimestre": "2026Q3", "variables_en_alarma": 0, "habilidad_brier": 0.6063, "brier": 0.0355, "auc": null}], "lectura": "Sin deriva, el PSI de 63 sesiones ya vale en promedio 0.16; por eso los umbrales se calibran con la historia. VERDE no significa mercado en calma."}, "auditoria": {"reproduccion": {"ok": true, "registros": 10}, "huellas": [{"nombre": "26.11.20.cierres_ajustados_28_activos_2010-01-04_2026-11-19.csv", "sha256": "986a3d9e2c9dfdb3"}, {"nombre": "26.11.20.altos_ajustados_28_activos_2010-01-04_2026-11-19.csv", "sha256": "c9b6475acda250d1"}, {"nombre": "26.11.20.bajos_ajustados_28_activos_2010-01-04_2026-11-19.csv", "sha256": "553269b8171320c5"}, {"nombre": "26.11.20.volumenes_28_activos_2010-01-04_2026-11-19.csv", "sha256": "40c2254ea3f8b2f7"}, {"nombre": "tabla de variables X (SPY)", "sha256": "3e6ea8468dea5bdf"}], "politicas": [{"politica": "Nunca", "reentrenamientos": 0, "brier": 0.1443, "habilidad": 0.3695, "auc": 0.8525, "peor_trimestre": -0.342}, {"politica": "Trimestral", "reentrenamientos": 17, "brier": 0.14, "habilidad": 0.3885, "auc": 0.8391, "peor_trimestre": -0.386}, {"politica": "Por deriva", "reentrenamientos": 2, "brier": 0.14, "habilidad": 0.3884, "auc": 0.8552, "peor_trimestre": -0.328}, {"politica": "Por desempeño", "reentrenamientos": 2, "brier": 0.1464, "habilidad": 0.3605, "auc": 0.841, "peor_trimestre": -0.366}], "versiones": {"python": "3.10.11", "numpy": "1.26.4", "pandas": "2.2.3", "scikit-learn": "1.3.1", "xgboost": "3.2.0"}}};
+const panel = document.getElementById("panel");
+PanelTransparencia.pintar(panel, DATOS);
+document.getElementById("archivo").addEventListener("change", (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const estado = document.getElementById("estado-carga");
+    try { estado.textContent = PanelTransparencia.pintar(panel, JSON.parse(r.result)) ? "Archivo cargado: " + f.name : "El archivo no cumple el contrato."; }
+    catch (e) { estado.textContent = "El archivo no es un JSON válido: " + e.message; }
+  };
+  r.readAsText(f);
+});
+</script>
+</body>
+</html>

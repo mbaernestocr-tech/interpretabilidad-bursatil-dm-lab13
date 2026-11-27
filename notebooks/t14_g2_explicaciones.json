@@ -1,0 +1,897 @@
+{
+ "contrato": "investing-ai-transparencia/1.0",
+ "guia": "G2",
+ "corte": "2026-11-19",
+ "clasificacion": {
+  "id": "vol_gb",
+  "nombre": "SPY · alta volatilidad (Gradient Boosting)",
+  "auc_prueba": 0.8404,
+  "unidades": "log-odds",
+  "global": [
+   {
+    "variable": "vix",
+    "valor": 0.67408
+   },
+   {
+    "variable": "parkinson",
+    "valor": 0.21246
+   },
+   {
+    "variable": "vol_66",
+    "valor": 0.14057
+   },
+   {
+    "variable": "vol_22",
+    "valor": 0.09468
+   },
+   {
+    "variable": "rango_22",
+    "valor": 0.07802
+   },
+   {
+    "variable": "dist_sma50",
+    "valor": 0.0759
+   },
+   {
+    "variable": "ret_22",
+    "valor": 0.0326
+   },
+   {
+    "variable": "d_vix",
+    "valor": 0.03136
+   }
+  ],
+  "local": {
+   "fecha": "2026-11-19",
+   "activo": "SPY",
+   "base": -0.97408,
+   "salida": 1.90566,
+   "probabilidad": 0.8705,
+   "contribuciones": [
+    {
+     "variable": "vix",
+     "valor": 1.75554
+    },
+    {
+     "variable": "parkinson",
+     "valor": 0.35271
+    },
+    {
+     "variable": "dist_sma50",
+     "valor": 0.29887
+    },
+    {
+     "variable": "ret_5",
+     "valor": 0.15923
+    },
+    {
+     "variable": "d_vix",
+     "valor": 0.10675
+    },
+    {
+     "variable": "vol_66",
+     "valor": 0.07071
+    },
+    {
+     "variable": "vol_22",
+     "valor": 0.06426
+    },
+    {
+     "variable": "ret_22",
+     "valor": 0.05339
+    },
+    {
+     "variable": "rango_22",
+     "valor": 0.02987
+    },
+    {
+     "variable": "vol_5",
+     "valor": -0.02845
+    },
+    {
+     "variable": "d_volumen",
+     "valor": 0.00937
+    },
+    {
+     "variable": "ret_1",
+     "valor": 0.0075
+    }
+   ]
+  },
+  "grupos": [
+   {
+    "grupo": "VIX",
+    "valor": 1.86228
+   },
+   {
+    "grupo": "volatilidad realizada",
+    "valor": 0.45924
+   },
+   {
+    "grupo": "retornos",
+    "valor": 0.22012
+   },
+   {
+    "grupo": "tendencia",
+    "valor": 0.32875
+   },
+   {
+    "grupo": "volumen",
+    "valor": 0.00937
+   }
+  ]
+ },
+ "regresion": {
+  "id": "volreg_xgb",
+  "nombre": "SPY · volatilidad de las próximas 22 sesiones (XGBoost)",
+  "unidades": "% diario",
+  "metricas": {
+   "MAE": 0.2525,
+   "R2": 0.1485,
+   "mejora_vs_persistencia_pct": 15.55
+  },
+  "referencia": "persistencia (vol_22)",
+  "global": [
+   {
+    "variable": "vix",
+    "valor": 0.08319
+   },
+   {
+    "variable": "vol_66",
+    "valor": 0.08121
+   },
+   {
+    "variable": "dist_sma50",
+    "valor": 0.05863
+   },
+   {
+    "variable": "vol_22",
+    "valor": 0.05654
+   },
+   {
+    "variable": "vol_5",
+    "valor": 0.02681
+   },
+   {
+    "variable": "parkinson",
+    "valor": 0.02368
+   },
+   {
+    "variable": "d_volumen",
+    "valor": 0.0142
+   },
+   {
+    "variable": "d_vix",
+    "valor": 0.00826
+   }
+  ],
+  "local": {
+   "fecha": "2026-11-19",
+   "activo": "SPY",
+   "base": 0.8584,
+   "salida": 1.57274,
+   "contribuciones": [
+    {
+     "variable": "vix",
+     "valor": 0.28436
+    },
+    {
+     "variable": "vol_22",
+     "valor": 0.18156
+    },
+    {
+     "variable": "dist_sma50",
+     "valor": 0.13357
+    },
+    {
+     "variable": "ret_5",
+     "valor": 0.0948
+    },
+    {
+     "variable": "vol_5",
+     "valor": -0.06684
+    },
+    {
+     "variable": "ret_22",
+     "valor": 0.06201
+    },
+    {
+     "variable": "vol_66",
+     "valor": -0.02461
+    },
+    {
+     "variable": "parkinson",
+     "valor": 0.02315
+    },
+    {
+     "variable": "rango_22",
+     "valor": 0.0122
+    },
+    {
+     "variable": "ret_1",
+     "valor": 0.00685
+    },
+    {
+     "variable": "d_vix",
+     "valor": 0.00434
+    },
+    {
+     "variable": "d_volumen",
+     "valor": 0.00294
+    }
+   ]
+  },
+  "retorno_22_sin_senal": {
+   "R2": -0.2513
+  }
+ },
+ "optimizacion": {
+  "id": "maxsharpe_10",
+  "nombre": "Portafolio de 10 activos · máximo Sharpe (tope 30 %)",
+  "ventana": "756 sesiones hasta el corte",
+  "sharpe": 1.9982,
+  "volatilidad_pct": 13.235,
+  "retorno_pct": 26.447,
+  "activos": [
+   {
+    "activo": "BVN",
+    "peso_pct": 8.899,
+    "contrib_riesgo_pp": 1.9668,
+    "contrib_retorno_pp": 3.7025,
+    "shapley_sharpe": 0.19524,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 25.44
+   },
+   {
+    "activo": "FSM",
+    "peso_pct": 1.034,
+    "contrib_riesgo_pp": 0.2347,
+    "contrib_retorno_pp": 0.4426,
+    "shapley_sharpe": 0.10324,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 16.57
+   },
+   {
+    "activo": "SCCO",
+    "peso_pct": 0.0,
+    "contrib_riesgo_pp": 0.0,
+    "contrib_retorno_pp": 0.0,
+    "shapley_sharpe": 0.1164,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 18.3
+   },
+   {
+    "activo": "BHP",
+    "peso_pct": 0.0,
+    "contrib_riesgo_pp": 0.0,
+    "contrib_retorno_pp": 0.0,
+    "shapley_sharpe": 0.01428,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 11.19
+   },
+   {
+    "activo": "B",
+    "peso_pct": 3.756,
+    "contrib_riesgo_pp": 0.7068,
+    "contrib_retorno_pp": 1.3163,
+    "shapley_sharpe": 0.15226,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 22.84
+   },
+   {
+    "activo": "AAPL",
+    "peso_pct": 10.942,
+    "contrib_riesgo_pp": 1.4746,
+    "contrib_retorno_pp": 2.6669,
+    "shapley_sharpe": 0.2395,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 30.0
+   },
+   {
+    "activo": "JPM",
+    "peso_pct": 27.153,
+    "contrib_riesgo_pp": 4.3988,
+    "contrib_retorno_pp": 8.0955,
+    "shapley_sharpe": 0.41343,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 30.0
+   },
+   {
+    "activo": "XOM",
+    "peso_pct": 18.215,
+    "contrib_riesgo_pp": 2.1114,
+    "contrib_retorno_pp": 3.7533,
+    "shapley_sharpe": 0.28895,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 30.0
+   },
+   {
+    "activo": "KO",
+    "peso_pct": 30.0,
+    "contrib_riesgo_pp": 2.3422,
+    "contrib_retorno_pp": 6.4704,
+    "shapley_sharpe": 0.44895,
+    "p5_peso_pct": 11.06,
+    "p95_peso_pct": 30.0
+   },
+   {
+    "activo": "PFE",
+    "peso_pct": 0.0,
+    "contrib_riesgo_pp": 0.0,
+    "contrib_retorno_pp": 0.0,
+    "shapley_sharpe": 0.02596,
+    "p5_peso_pct": 0.0,
+    "p95_peso_pct": 22.54
+   }
+  ],
+  "fuera_de_muestra": [
+   {
+    "cartera": "Máximo Sharpe",
+    "Sharpe en la estimación": 1.3094,
+    "retorno anual % fuera": 16.5721,
+    "volatilidad % fuera": 19.0521,
+    "Sharpe fuera": 0.8698
+   },
+   {
+    "cartera": "Mínima varianza",
+    "Sharpe en la estimación": 1.0759,
+    "retorno anual % fuera": 11.0355,
+    "volatilidad % fuera": 15.5463,
+    "Sharpe fuera": 0.7098
+   },
+   {
+    "cartera": "1/N",
+    "Sharpe en la estimación": 0.7737,
+    "retorno anual % fuera": 20.8245,
+    "volatilidad % fuera": 21.018,
+    "Sharpe fuera": 0.9908
+   }
+  ]
+ },
+ "recomendaciones": {
+  "auc_ranking_walk_forward_T13": 0.5,
+  "aviso": "El modelo de selección no se distingue del azar: la explicación no es una razón para invertir.",
+  "activos": [
+   {
+    "activo": "BVN",
+    "nombre": "Buenaventura (Perú)",
+    "senal": "COMPRAR",
+    "p_conjunto": 0.5681,
+    "p_xgboost": 0.6239,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rel_dist",
+      "valor": 0.16724
+     },
+     {
+      "variable": "rango_22",
+      "valor": 0.1413
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": 0.06847
+     },
+     {
+      "variable": "vol_22",
+      "valor": 0.06149
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": 0.06138
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": -0.0362
+     },
+     {
+      "variable": "vix",
+      "valor": 0.02707
+     },
+     {
+      "variable": "ret_1",
+      "valor": 0.01209
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00758
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.0069
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00388
+     }
+    ]
+   },
+   {
+    "activo": "SCCO",
+    "nombre": "Southern Copper",
+    "senal": "COMPRAR",
+    "p_conjunto": 0.5462,
+    "p_xgboost": 0.5692,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rango_22",
+      "valor": 0.14007
+     },
+     {
+      "variable": "vol_22",
+      "valor": 0.11271
+     },
+     {
+      "variable": "rel_dist",
+      "valor": -0.08062
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": 0.06847
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": 0.05611
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": -0.04918
+     },
+     {
+      "variable": "vix",
+      "valor": 0.02312
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00758
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.0069
+     },
+     {
+      "variable": "ret_1",
+      "valor": 0.00498
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00388
+     }
+    ]
+   },
+   {
+    "activo": "FSM",
+    "nombre": "Fortuna Mining",
+    "senal": "COMPRAR",
+    "p_conjunto": 0.5272,
+    "p_xgboost": 0.5561,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rango_22",
+      "valor": 0.13953
+     },
+     {
+      "variable": "vol_22",
+      "valor": 0.12135
+     },
+     {
+      "variable": "rel_dist",
+      "valor": -0.09299
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": -0.0469
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": 0.03612
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": 0.03574
+     },
+     {
+      "variable": "vix",
+      "valor": 0.01539
+     },
+     {
+      "variable": "ret_1",
+      "valor": 0.01333
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00808
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.0069
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00388
+     }
+    ]
+   },
+   {
+    "activo": "XOM",
+    "nombre": "ExxonMobil",
+    "senal": "MANTENER",
+    "p_conjunto": 0.5262,
+    "p_xgboost": 0.5441,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rango_22",
+      "valor": 0.14394
+     },
+     {
+      "variable": "rel_dist",
+      "valor": 0.06313
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": 0.04114
+     },
+     {
+      "variable": "ret_1",
+      "valor": -0.0371
+     },
+     {
+      "variable": "vix",
+      "valor": -0.02011
+     },
+     {
+      "variable": "vol_22",
+      "valor": -0.0193
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.01714
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": -0.01067
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.0099
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": -0.00703
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.00255
+     }
+    ]
+   },
+   {
+    "activo": "BHP",
+    "nombre": "BHP",
+    "senal": "MANTENER",
+    "p_conjunto": 0.5195,
+    "p_xgboost": 0.5377,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rango_22",
+      "valor": 0.15604
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": 0.03876
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": -0.03584
+     },
+     {
+      "variable": "rel_dist",
+      "valor": -0.02339
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": -0.02141
+     },
+     {
+      "variable": "vix",
+      "valor": 0.01786
+     },
+     {
+      "variable": "vol_22",
+      "valor": 0.01721
+     },
+     {
+      "variable": "ret_1",
+      "valor": -0.01111
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00758
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00388
+     },
+     {
+      "variable": "d_vix",
+      "valor": 0.00281
+     }
+    ]
+   },
+   {
+    "activo": "B",
+    "nombre": "Barrick Mining",
+    "senal": "MANTENER",
+    "p_conjunto": 0.5193,
+    "p_xgboost": 0.5412,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rango_22",
+      "valor": 0.15636
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": -0.06551
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": 0.05363
+     },
+     {
+      "variable": "vol_22",
+      "valor": 0.04313
+     },
+     {
+      "variable": "rel_dist",
+      "valor": -0.02297
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": -0.02141
+     },
+     {
+      "variable": "vix",
+      "valor": 0.01539
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00758
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.0069
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00388
+     },
+     {
+      "variable": "ret_1",
+      "valor": 0.00358
+     }
+    ]
+   },
+   {
+    "activo": "PFE",
+    "nombre": "Pfizer",
+    "senal": "MANTENER",
+    "p_conjunto": 0.5068,
+    "p_xgboost": 0.5062,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rel_dist",
+      "valor": 0.09221
+     },
+     {
+      "variable": "rel_ret_22",
+      "valor": -0.05761
+     },
+     {
+      "variable": "rango_22",
+      "valor": 0.04426
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": 0.0364
+     },
+     {
+      "variable": "ret_1",
+      "valor": -0.03207
+     },
+     {
+      "variable": "vix",
+      "valor": -0.02905
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.01946
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": -0.01821
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.01026
+     },
+     {
+      "variable": "vol_22",
+      "valor": -0.00527
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00473
+     }
+    ]
+   },
+   {
+    "activo": "KO",
+    "nombre": "Coca-Cola",
+    "senal": "EVITAR",
+    "p_conjunto": 0.4958,
+    "p_xgboost": 0.4851,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rel_ret_22",
+      "valor": -0.09977
+     },
+     {
+      "variable": "rel_dist",
+      "valor": 0.0691
+     },
+     {
+      "variable": "vix",
+      "valor": -0.03164
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": 0.0305
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": 0.02048
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.01946
+     },
+     {
+      "variable": "ret_1",
+      "valor": -0.01933
+     },
+     {
+      "variable": "vol_22",
+      "valor": -0.00941
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00811
+     },
+     {
+      "variable": "rango_22",
+      "valor": -0.00773
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00091
+     }
+    ]
+   },
+   {
+    "activo": "JPM",
+    "nombre": "JPMorgan",
+    "senal": "EVITAR",
+    "p_conjunto": 0.4924,
+    "p_xgboost": 0.4904,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rel_ret_22",
+      "valor": -0.09407
+     },
+     {
+      "variable": "rel_dist",
+      "valor": 0.07678
+     },
+     {
+      "variable": "rango_22",
+      "valor": 0.04543
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": 0.04297
+     },
+     {
+      "variable": "ret_1",
+      "valor": -0.03653
+     },
+     {
+      "variable": "vol_22",
+      "valor": -0.03457
+     },
+     {
+      "variable": "vix",
+      "valor": -0.02623
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": -0.01927
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.0141
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.01244
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.01025
+     }
+    ]
+   },
+   {
+    "activo": "AAPL",
+    "nombre": "Apple",
+    "senal": "EVITAR",
+    "p_conjunto": 0.4851,
+    "p_xgboost": 0.4717,
+    "base_log_odds": -0.00148,
+    "contribuciones": [
+     {
+      "variable": "rel_ret_22",
+      "valor": -0.09772
+     },
+     {
+      "variable": "rel_dist",
+      "valor": 0.0691
+     },
+     {
+      "variable": "vix",
+      "valor": -0.03218
+     },
+     {
+      "variable": "rango_22",
+      "valor": -0.02718
+     },
+     {
+      "variable": "ret_1",
+      "valor": -0.02607
+     },
+     {
+      "variable": "d_vix",
+      "valor": -0.02476
+     },
+     {
+      "variable": "rel_vol_22",
+      "valor": 0.0241
+     },
+     {
+      "variable": "vol_22",
+      "valor": -0.01845
+     },
+     {
+      "variable": "dist_sma50",
+      "valor": 0.01241
+     },
+     {
+      "variable": "ret_22",
+      "valor": 0.00811
+     },
+     {
+      "variable": "ret_5",
+      "valor": 0.00091
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,114 @@
+@startuml
+' =============================================
+' PROTOCOLO DM v2 (BLANCO, IMPRIMIBLE) · DIAGRAMAS DE COMPONENTES UML · BATD
+' =============================================
+skinparam style strictuml
+skinparam RoundCorner 15
+skinparam Padding 8
+skinparam defaultFontName "Arial"
+skinparam backgroundColor white
+skinparam Shadowing false
+skinparam dpi 220
+skinparam ArrowThickness 1.5
+skinparam defaultFontStyle bold
+skinparam noteFontStyle bold
+skinparam ArrowColor darkgreen
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor black
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor black
+skinparam noteFontColor #000000
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor black
+skinparam legendFontColor black
+skinparam legendFontSize 12
+skinparam titleFontSize 16
+' bordes negros en todos los elementos (en gris casi no se ven al fotocopiar)
+skinparam activityBorderColor black
+skinparam activityBorderThickness 1.5
+skinparam activityDiamondBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam artifactBorderColor black
+skinparam artifactBorderThickness 1.5
+skinparam actorBorderColor black
+skinparam participantBorderColor black
+skinparam participantBorderThickness 1.5
+skinparam usecaseBorderColor black
+skinparam cloudBorderColor black
+skinparam databaseBorderColor black
+skinparam nodeBorderColor black
+skinparam classBorderColor black
+skinparam componentBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    BorderThickness 2
+}
+skinparam interface {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    BorderThickness 2
+}
+skinparam node {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam database {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam cloud {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    RoundCorner 10
+}
+
+title Misión 2 — Explicar la regresión (volatilidad y retorno)
+database "Precios y VIX\ndel grupo" as D
+component "Variables causales" as V
+component "Regresor XGBoost" as X
+component "Referencia\npersistencia" as P
+component "TreeSHAP en unidades\ndel objetivo" as S
+component "Evaluador con\nbootstrap por bloques" as E
+component "Pestaña «¿Por qué?»\ndel módulo Regresión" as W
+D --> V : precios
+V --> X : filas
+V --> P : volatilidad pasada
+X --> E : predicciones
+P --> E : referencia
+X --> S : modelo
+S --> W : contribuciones
+E --> W : desempeño y veredicto
+' TAREA T4: agregar el componente «Regresor de retorno a 22 sesiones» y su dependencia con el evaluador
+@enduml

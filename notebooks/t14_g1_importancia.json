@@ -1,0 +1,169 @@
+{
+ "contrato": "investing-ai-transparencia/1.0",
+ "guia": "G1",
+ "corte": "2026-11-19",
+ "modelos": [
+  {
+   "id": "vol_gb",
+   "nombre": "SPY · alta volatilidad (Gradient Boosting)",
+   "familia": "clasificacion",
+   "auc_prueba": 0.8404,
+   "referencia": "azar: AUC 0,50",
+   "veredicto": "con señal en la prueba",
+   "importancia_permutacion": [
+    {
+     "variable": "vix",
+     "valor": 0.2188,
+     "desv": 0.014
+    },
+    {
+     "variable": "parkinson",
+     "valor": 0.021,
+     "desv": 0.0059
+    },
+    {
+     "variable": "vol_22",
+     "valor": 0.0148,
+     "desv": 0.0027
+    },
+    {
+     "variable": "dist_sma50",
+     "valor": 0.0063,
+     "desv": 0.0025
+    },
+    {
+     "variable": "ret_22",
+     "valor": 0.0025,
+     "desv": 0.0015
+    },
+    {
+     "variable": "vol_5",
+     "valor": 0.0004,
+     "desv": 0.0003
+    },
+    {
+     "variable": "ret_1",
+     "valor": -0.0001,
+     "desv": 0.0002
+    },
+    {
+     "variable": "d_volumen",
+     "valor": -0.0001,
+     "desv": 0.0003
+    },
+    {
+     "variable": "ret_5",
+     "valor": -0.0012,
+     "desv": 0.0014
+    },
+    {
+     "variable": "vol_66",
+     "valor": -0.0014,
+     "desv": 0.005
+    },
+    {
+     "variable": "d_vix",
+     "valor": -0.0016,
+     "desv": 0.0014
+    },
+    {
+     "variable": "rango_22",
+     "valor": -0.0049,
+     "desv": 0.0031
+    }
+   ],
+   "importancia_grupos": [
+    {
+     "grupo": "VIX",
+     "valor": 0.2238
+    },
+    {
+     "grupo": "volatilidad realizada",
+     "valor": 0.0182
+    },
+    {
+     "grupo": "retornos",
+     "valor": 0.0006
+    },
+    {
+     "grupo": "volumen",
+     "valor": 0.0
+    },
+    {
+     "grupo": "tendencia",
+     "valor": -0.0017
+    }
+   ]
+  },
+  {
+   "id": "dir_gb",
+   "nombre": "SPY · dirección a 5 sesiones (Gradient Boosting)",
+   "familia": "clasificacion",
+   "auc_prueba": 0.5236,
+   "referencia": "azar: AUC 0,50",
+   "veredicto": "sin señal demostrada (no usar su explicación para decidir)",
+   "importancia_permutacion": [
+    {
+     "variable": "dist_sma50",
+     "valor": 0.0174,
+     "desv": 0.0084
+    },
+    {
+     "variable": "ret_5",
+     "valor": 0.012,
+     "desv": 0.0045
+    },
+    {
+     "variable": "vol_22",
+     "valor": 0.0119,
+     "desv": 0.0069
+    },
+    {
+     "variable": "ret_1",
+     "valor": 0.0116,
+     "desv": 0.0044
+    },
+    {
+     "variable": "ret_22",
+     "valor": 0.0071,
+     "desv": 0.0068
+    },
+    {
+     "variable": "rango_22",
+     "valor": 0.0067,
+     "desv": 0.0064
+    },
+    {
+     "variable": "vix",
+     "valor": 0.005,
+     "desv": 0.003
+    },
+    {
+     "variable": "vol_5",
+     "valor": 0.0042,
+     "desv": 0.0071
+    },
+    {
+     "variable": "parkinson",
+     "valor": 0.004,
+     "desv": 0.0067
+    },
+    {
+     "variable": "d_vix",
+     "valor": 0.0019,
+     "desv": 0.004
+    },
+    {
+     "variable": "d_volumen",
+     "valor": -0.0002,
+     "desv": 0.003
+    },
+    {
+     "variable": "vol_66",
+     "valor": -0.0075,
+     "desv": 0.0111
+    }
+   ]
+  }
+ ]
+}

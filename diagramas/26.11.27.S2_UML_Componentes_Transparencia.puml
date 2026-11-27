@@ -1,0 +1,116 @@
+@startuml
+' =============================================
+' PROTOCOLO DM v2 (BLANCO, IMPRIMIBLE) · DIAGRAMAS DE COMPONENTES UML · BATD
+' =============================================
+skinparam style strictuml
+skinparam RoundCorner 15
+skinparam Padding 8
+skinparam defaultFontName "Arial"
+skinparam backgroundColor white
+skinparam Shadowing false
+skinparam dpi 220
+skinparam ArrowThickness 1.5
+skinparam defaultFontStyle bold
+skinparam noteFontStyle bold
+skinparam ArrowColor darkgreen
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor black
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor black
+skinparam noteFontColor #000000
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor black
+skinparam legendFontColor black
+skinparam legendFontSize 12
+skinparam titleFontSize 16
+' bordes negros en todos los elementos (en gris casi no se ven al fotocopiar)
+skinparam activityBorderColor black
+skinparam activityBorderThickness 1.5
+skinparam activityDiamondBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam artifactBorderColor black
+skinparam artifactBorderThickness 1.5
+skinparam actorBorderColor black
+skinparam participantBorderColor black
+skinparam participantBorderThickness 1.5
+skinparam usecaseBorderColor black
+skinparam cloudBorderColor black
+skinparam databaseBorderColor black
+skinparam nodeBorderColor black
+skinparam classBorderColor black
+skinparam componentBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    BorderThickness 2
+}
+skinparam interface {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    BorderThickness 2
+}
+skinparam node {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam database {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam cloud {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    RoundCorner 10
+}
+
+title Investing AI — Componentes de la capa de transparencia (Laboratorio 13)
+cloud "Yahoo Finance\n<<externo>>" as Y
+database "Datos del curso\n28 activos · 4 CSV" as CSV
+component "Modelos del sistema\n(clasificación, regresión,\noptimización)" as M
+component "Explicadores\n(SHAP, LIME, permutación,\nEuler y Shapley)" as E
+component "Monitor de deriva\ny desempeño" as MD
+component "Registro y auditoría\n(JSONL, MLflow)" as R
+component "Validador del contrato\ninvesting-ai-transparencia/1.0" as V
+component "Panel de transparencia\n(HTML + JavaScript)" as P
+Y --> CSV : precios y VIX
+CSV --> M : variables causales
+M --> E : modelo + filas
+CSV --> MD : referencia y ventana actual
+M --> MD : predicciones y etiquetas
+M --> R : versión y huellas
+E --> V : explicaciones
+MD --> V : semáforo
+R --> V : fichas
+V --> P : JSON validado
+@enduml

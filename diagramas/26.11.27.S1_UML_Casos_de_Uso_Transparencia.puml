@@ -1,0 +1,101 @@
+@startuml
+' =============================================
+' PROTOCOLO DM v2 (BLANCO, IMPRIMIBLE) · DIAGRAMAS DE CASOS DE USO UML · BATD
+' =============================================
+skinparam style strictuml
+skinparam RoundCorner 15
+skinparam Padding 8
+skinparam defaultFontName "Arial"
+skinparam backgroundColor white
+skinparam Shadowing false
+skinparam dpi 220
+skinparam ArrowThickness 1.5
+skinparam defaultFontStyle bold
+skinparam noteFontStyle bold
+skinparam ArrowColor darkgreen
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor black
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor black
+skinparam noteFontColor #000000
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor black
+skinparam legendFontColor black
+skinparam legendFontSize 12
+skinparam titleFontSize 16
+' bordes negros en todos los elementos (en gris casi no se ven al fotocopiar)
+skinparam activityBorderColor black
+skinparam activityBorderThickness 1.5
+skinparam activityDiamondBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam artifactBorderColor black
+skinparam artifactBorderThickness 1.5
+skinparam actorBorderColor black
+skinparam participantBorderColor black
+skinparam participantBorderThickness 1.5
+skinparam usecaseBorderColor black
+skinparam cloudBorderColor black
+skinparam databaseBorderColor black
+skinparam nodeBorderColor black
+skinparam classBorderColor black
+skinparam componentBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam actorStyle awesome
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    BorderThickness 1.5
+}
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    RoundCorner 10
+}
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+
+title Investing AI — Casos de uso de la capa de transparencia
+top to bottom direction
+actor "Inversionista\n(educativo)" as U
+actor "Analista del grupo" as A
+actor "Auditor (docente)" as D
+rectangle "Sistema Web Integrado Investing AI" {
+  usecase "Ver señal con su\nficha de modelo" as C1
+  usecase "Ver «¿por qué?»\n(SHAP)" as C2
+  usecase "Ver explicación\ndel portafolio" as C3
+  usecase "Consultar estado\nde monitoreo" as C4
+  usecase "Comprobar estabilidad\ny fidelidad (LIME)" as C5
+  usecase "Regenerar explicaciones\n(GitHub Actions)" as C6
+  usecase "Auditar y reproducir\nuna predicción" as C7
+  usecase "Comparar desempeño\ncon la referencia" as C8
+}
+U --> C1
+U --> C3
+U --> C4
+C1 ..> C8 : <<include>>
+C2 .> C1 : <<extend>>
+C5 .> C2 : <<extend>>
+A --> C2
+A --> C6
+D --> C7
+D --> C4
+@enduml

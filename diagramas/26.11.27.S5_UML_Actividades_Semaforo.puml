@@ -1,0 +1,86 @@
+@startuml
+' =============================================
+' PROTOCOLO DM v2 (BLANCO, IMPRIMIBLE) · DIAGRAMAS DE ACTIVIDADES UML · BATD
+' =============================================
+skinparam style strictuml
+skinparam RoundCorner 15
+skinparam Padding 8
+skinparam defaultFontName "Arial"
+skinparam backgroundColor white
+skinparam Shadowing false
+skinparam dpi 220
+skinparam ArrowThickness 1.5
+skinparam defaultFontStyle bold
+skinparam noteFontStyle bold
+skinparam ArrowColor darkgreen
+skinparam ArrowFontStyle bold
+skinparam ArrowFontColor black
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor black
+skinparam noteFontColor #000000
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor black
+skinparam legendFontColor black
+skinparam legendFontSize 12
+skinparam titleFontSize 16
+' bordes negros en todos los elementos (en gris casi no se ven al fotocopiar)
+skinparam activityBorderColor black
+skinparam activityBorderThickness 1.5
+skinparam activityDiamondBorderColor black
+skinparam activityDiamondBackgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam artifactBorderColor black
+skinparam artifactBorderThickness 1.5
+skinparam actorBorderColor black
+skinparam participantBorderColor black
+skinparam participantBorderThickness 1.5
+skinparam usecaseBorderColor black
+skinparam cloudBorderColor black
+skinparam databaseBorderColor black
+skinparam nodeBorderColor black
+skinparam classBorderColor black
+skinparam componentBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam activity {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+    DiamondBackgroundColor #FFFFFF
+    DiamondBorderColor black
+    DiamondFontColor black
+    StartColor black
+    EndColor black
+}
+skinparam activityDiamond {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+skinparam partition {
+    BackgroundColor #FFFFFF
+    BorderColor black
+    FontColor black
+    FontStyle bold
+    FontSize 14
+}
+
+title Investing AI — Semáforo de monitoreo (PSI calibrado y desempeño)
+start
+:Tomar las últimas 63 sesiones;
+:Calcular PSI de cada variable\nfrente al entrenamiento;
+:Comparar con el umbral calibrado\n(p95 de trimestres de entrenamiento);
+:Calcular habilidad Brier del último\ntrimestre CON etiquetas (22 sesiones de retraso);
+if (¿3 o más alarmas o habilidad ≤ 0?) then (sí)
+  :ROJO: revisar datos y evaluar\nun modelo retador;
+elseif (¿1 o 2 alarmas?) then (sí)
+  :ÁMBAR: vigilar y documentar;
+else (no)
+  :VERDE: sin rarezas para el modelo\n(no significa mercado en calma);
+endif
+:Registrar estado, versión y fecha\n(evidencia: JSON y registro);
+stop
+@enduml

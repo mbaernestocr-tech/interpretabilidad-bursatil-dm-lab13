@@ -1,0 +1,354 @@
+{
+ "contrato": "investing-ai-transparencia/1.0",
+ "guia": "G4",
+ "corte": "2026-11-19",
+ "modelo": "vol_gb",
+ "referencia": "entrenamiento T13 (2012-01-03 a 2022-04-05)",
+ "estado": "VERDE",
+ "regla": "ROJO: >=3 variables sobre su p95 calibrado o habilidad Brier <= 0 en el último trimestre etiquetado; ÁMBAR: 1-2; VERDE: 0",
+ "variables": [
+  {
+   "variable": "ret_1",
+   "psi_63": 0.29,
+   "umbral": 1.1587,
+   "alarma": false
+  },
+  {
+   "variable": "ret_5",
+   "psi_63": 0.4166,
+   "umbral": 1.6899,
+   "alarma": false
+  },
+  {
+   "variable": "ret_22",
+   "psi_63": 0.7016,
+   "umbral": 3.2547,
+   "alarma": false
+  },
+  {
+   "variable": "vol_5",
+   "psi_63": 1.0218,
+   "umbral": 3.0417,
+   "alarma": false
+  },
+  {
+   "variable": "vol_22",
+   "psi_63": 2.6116,
+   "umbral": 5.7374,
+   "alarma": false
+  },
+  {
+   "variable": "vol_66",
+   "psi_63": 3.6327,
+   "umbral": 7.17,
+   "alarma": false
+  },
+  {
+   "variable": "vix",
+   "psi_63": 2.5506,
+   "umbral": 6.8195,
+   "alarma": false
+  },
+  {
+   "variable": "d_vix",
+   "psi_63": 0.1629,
+   "umbral": 0.9633,
+   "alarma": false
+  },
+  {
+   "variable": "parkinson",
+   "psi_63": 0.3235,
+   "umbral": 4.3302,
+   "alarma": false
+  },
+  {
+   "variable": "dist_sma50",
+   "psi_63": 3.1029,
+   "umbral": 4.3279,
+   "alarma": false
+  },
+  {
+   "variable": "rango_22",
+   "psi_63": 1.7503,
+   "umbral": 1.7819,
+   "alarma": false
+  },
+  {
+   "variable": "d_volumen",
+   "psi_63": 0.1143,
+   "umbral": 0.4567,
+   "alarma": false
+  }
+ ],
+ "trimestres": [
+  {
+   "trimestre": "2022Q2",
+   "variables_en_alarma": 7,
+   "habilidad_brier": 0.9032,
+   "brier": 0.0474,
+   "auc": null
+  },
+  {
+   "trimestre": "2022Q3",
+   "variables_en_alarma": 2,
+   "habilidad_brier": 0.6212,
+   "brier": 0.1855,
+   "auc": null
+  },
+  {
+   "trimestre": "2022Q4",
+   "variables_en_alarma": 5,
+   "habilidad_brier": 0.6624,
+   "brier": 0.1654,
+   "auc": null
+  },
+  {
+   "trimestre": "2023Q1",
+   "variables_en_alarma": 2,
+   "habilidad_brier": 0.0444,
+   "brier": 0.3756,
+   "auc": 0.2085
+  },
+  {
+   "trimestre": "2023Q2",
+   "variables_en_alarma": 1,
+   "habilidad_brier": 0.4242,
+   "brier": 0.0556,
+   "auc": 0.2459
+  },
+  {
+   "trimestre": "2023Q3",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.5899,
+   "brier": 0.037,
+   "auc": null
+  },
+  {
+   "trimestre": "2023Q4",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.1434,
+   "brier": 0.1424,
+   "auc": 0.8464
+  },
+  {
+   "trimestre": "2024Q1",
+   "variables_en_alarma": 2,
+   "habilidad_brier": 0.7027,
+   "brier": 0.0268,
+   "auc": null
+  },
+  {
+   "trimestre": "2024Q2",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.5715,
+   "brier": 0.0386,
+   "auc": null
+  },
+  {
+   "trimestre": "2024Q3",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.0092,
+   "brier": 0.2749,
+   "auc": 0.6912
+  },
+  {
+   "trimestre": "2024Q4",
+   "variables_en_alarma": 0,
+   "habilidad_brier": -0.3423,
+   "brier": 0.2215,
+   "auc": 0.1442
+  },
+  {
+   "trimestre": "2025Q1",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.2798,
+   "brier": 0.2568,
+   "auc": 0.7175
+  },
+  {
+   "trimestre": "2025Q2",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.7621,
+   "brier": 0.0644,
+   "auc": 0.9968
+  },
+  {
+   "trimestre": "2025Q3",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.6967,
+   "brier": 0.0273,
+   "auc": null
+  },
+  {
+   "trimestre": "2025Q4",
+   "variables_en_alarma": 0,
+   "habilidad_brier": -0.1743,
+   "brier": 0.1718,
+   "auc": 0.4747
+  },
+  {
+   "trimestre": "2026Q1",
+   "variables_en_alarma": 1,
+   "habilidad_brier": 0.3074,
+   "brier": 0.1532,
+   "auc": 0.8634
+  },
+  {
+   "trimestre": "2026Q2",
+   "variables_en_alarma": 0,
+   "habilidad_brier": -0.2896,
+   "brier": 0.2824,
+   "auc": 0.2643
+  },
+  {
+   "trimestre": "2026Q3",
+   "variables_en_alarma": 0,
+   "habilidad_brier": 0.6063,
+   "brier": 0.0355,
+   "auc": null
+  }
+ ],
+ "mercado_28": [
+  {
+   "trimestre": "2026Q4",
+   "activo": "SPY",
+   "psi": 0.5407
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "QQQ",
+   "psi": 0.4907
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLK",
+   "psi": 1.1585
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLF",
+   "psi": 0.2544
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLE",
+   "psi": 0.387
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLV",
+   "psi": 0.9933
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLY",
+   "psi": 0.4992
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLP",
+   "psi": 0.6974
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLI",
+   "psi": 0.2687
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLU",
+   "psi": 0.244
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLB",
+   "psi": 0.7968
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLRE",
+   "psi": 0.2137
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XLC",
+   "psi": 0.2155
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "GLD",
+   "psi": 0.5615
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "TLT",
+   "psi": 0.2003
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "AAPL",
+   "psi": 0.1874
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "MSFT",
+   "psi": 0.9109
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "JPM",
+   "psi": 0.2865
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "XOM",
+   "psi": 0.2867
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "CAT",
+   "psi": 1.2091
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "KO",
+   "psi": 0.2717
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "PFE",
+   "psi": 1.2003
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "BVN",
+   "psi": 0.3562
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "FSM",
+   "psi": 0.2011
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "SCCO",
+   "psi": 0.4033
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "BHP",
+   "psi": 0.8625
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "B",
+   "psi": 0.3829
+  },
+  {
+   "trimestre": "2026Q4",
+   "activo": "^VIX (nivel)",
+   "psi": 3.091
+  }
+ ],
+ "ruido_psi_63_sin_deriva": 0.1646
+}

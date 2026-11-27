@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Si usa este material, cítelo como se indica."
+title: "Interpretabilidad, monitoreo y transparencia de modelos bursátiles — Laboratorio 13 (Minería de Datos, FISI-UNMSM)"
+type: software
+authors:
+  - family-names: "Cancho-Rodríguez"
+    given-names: "Ernesto D."
+date-released: 2026-11-27
+license: CC-BY-4.0
+repository-code: "https://github.com/mbaernestocr-tech/interpretabilidad-bursatil-dm-lab13"
+keywords:
+  - minería de datos
+  - interpretabilidad
+  - SHAP
+  - deriva de datos
+  - bolsa de valores
+  - educación

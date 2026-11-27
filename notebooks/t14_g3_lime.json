@@ -1,0 +1,39 @@
+{
+ "contrato": "investing-ai-transparencia/1.0",
+ "guia": "G3",
+ "corte": "2026-11-19",
+ "modelo": "vol_gb",
+ "metodo": "LIME tabular, 30 semillas, num_samples = 5000",
+ "fidelidad_r2_media": 0.8398,
+ "regla": "mostrar solo si R2 medio >= 0,5; razón principal: top-3 >= 80 % de semillas y signo estable >= 95 %",
+ "se_muestra": true,
+ "razones_estables": [
+  {
+   "variable": "vix",
+   "peso_medio": 0.38113,
+   "desv": 0.00226,
+   "pct_top3": 100.0
+  },
+  {
+   "variable": "parkinson",
+   "peso_medio": 0.09762,
+   "desv": 0.0028,
+   "pct_top3": 100.0
+  },
+  {
+   "variable": "vol_66",
+   "peso_medio": 0.03604,
+   "desv": 0.00268,
+   "pct_top3": 93.3
+  }
+ ],
+ "inestables_con_pocas_muestras": {
+  "num_samples": 200,
+  "combinaciones_top3": 5
+ },
+ "dia_tranquilo": {
+  "fecha": "2024-05-21",
+  "fidelidad_r2": 0.1536,
+  "se_muestra": false
+ }
+}

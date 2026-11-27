@@ -147,7 +147,7 @@ Once diagramas escritos en [PlantUML](https://plantuml.com/) (`.puml`) y renderi
 | Misión 3 · Secuencia | Explicar la optimización del portafolio | [PNG](diagramas_misiones/26.11.27.M3_UML_Secuencia.png) | [`.puml`](diagramas_misiones/26.11.27.M3_UML_Secuencia.puml) |
 | Misión 4 · Despliegue | Monitoreo, auditoría y publicación del grupo | [PNG](diagramas_misiones/26.11.27.M4_UML_Despliegue.png) | [`.puml`](diagramas_misiones/26.11.27.M4_UML_Despliegue.puml) |
 
-> El diagrama de despliegue (S6) y el flujo de GitHub Actions que se imprime en la Guía 5 son el **diseño** que cada grupo implementa en su propio sistema. Este repositorio publica el tablero con GitHub Pages y no ejecuta flujos de GitHub Actions.
+> El diagrama de despliegue (S6) y el flujo de GitHub Actions que se imprime en la Guía 5 son el **diseño** que cada grupo implementa en su propio sistema. Este repositorio publica el tablero con GitHub Pages desde la rama `main` y no incluye flujos propios de GitHub Actions: solo corre el flujo interno con el que GitHub publica Pages.
 
 ![Diagrama de casos de uso de la capa de transparencia](diagramas/miniaturas/diagramas_26.11.27.S1_UML_Casos_de_Uso_Transparencia_mini.png)
 
